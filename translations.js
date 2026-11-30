@@ -1222,6 +1222,34 @@ window.SIYAHAMBA_I18N = {
       "st": "Kenya dintlha tsa ka",
       "tn": "Tsenya dintlha tsa me",
       "af": "Voeg my besonderhede by"
+    },
+    "Waiting for payment": {
+      "zu": "Kulindwe inkokhelo",
+      "xh": "Kulindwe intlawulo",
+      "st": "Ho emetswe tefo",
+      "tn": "Go emetswe tuelo",
+      "af": "Wag vir betaling"
+    },
+    "Card or instant EFT (PayFast)": {
+      "zu": "Ikhadi noma i-EFT esheshayo (PayFast)",
+      "xh": "Ikhadi okanye i-EFT ekhawulezayo (PayFast)",
+      "st": "Karete kapa EFT e potlakileng (PayFast)",
+      "tn": "Karata kgotsa EFT e e bonako (PayFast)",
+      "af": "Kaart of kitsoordrag (PayFast)"
+    },
+    "Confirming your payment…": {
+      "zu": "Siqinisekisa inkokhelo yakho…",
+      "xh": "Siqinisekisa intlawulo yakho…",
+      "st": "Re netefatsa tefo ya hao…",
+      "tn": "Re netefatsa tuelo ya gago…",
+      "af": "Ons bevestig jou betaling…"
+    },
+    "Refunded to your card": {
+      "zu": "Kubuyiselwe ekhadini lakho",
+      "xh": "Kubuyiselwe ekhadini lakho",
+      "st": "E kgutliseditswe kareteng ya hao",
+      "tn": "E busediwa mo karateng ya gago",
+      "af": "Terugbetaal na jou kaart"
     }
   }
 };

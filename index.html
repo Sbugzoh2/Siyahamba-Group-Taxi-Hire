@@ -222,6 +222,8 @@ textarea { resize: vertical; min-height: 64px; }
 .suggest .s-empty { color: var(--muted); font-size: 0.85rem; cursor: default; }
 .map-wrap { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
 .map-wrap iframe { display: block; width: 100%; height: 240px; border: 0; }
+.form-map { position: relative; height: 240px; z-index: 0; isolation: isolate; }
+.map-canvas { position: absolute; inset: 0; }
 .hint.warn-text { color: var(--warn); font-weight: 600; }
 .credit-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .credit-num { font-family: var(--f-mono); font-weight: 700; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -355,7 +357,7 @@ dialog.auth::backdrop { background: rgba(10, 16, 22, 0.55); }
 .skel i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--surface-2) 0%, var(--line) 50%, var(--surface-2) 100%); background-size: 200% 100%; }
 .skel i.w1 { width: 60%; height: 16px; } .skel i.w2 { width: 85%; } .skel i.w3 { width: 40%; }
 @media (prefers-reduced-motion: no-preference) { .skel i { animation: shimmer 1.3s linear infinite; } @keyframes shimmer { to { background-position: -200% 0; } } }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 900; background: var(--road); color: #F3F5F7; border-radius: 12px; padding: 12px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); display: flex; gap: 12px; align-items: center; max-width: calc(100vw - 32px); font-size: 0.92rem; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 1200; background: var(--road); color: #F3F5F7; border-radius: 12px; padding: 12px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); display: flex; gap: 12px; align-items: center; max-width: calc(100vw - 32px); font-size: 0.92rem; }
 .toast b { color: var(--accent); }
 .switch { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; }
 .switch input { appearance: none; -webkit-appearance: none; width: 52px; height: 30px; border-radius: 999px; background: var(--line); position: relative; cursor: pointer; flex: none; transition: background .2s; border: none; padding: 0; }
@@ -455,7 +457,7 @@ dialog.welcome::backdrop { background: rgba(10, 16, 22, 0.7); }
 .btn-danger { background: #B03A2E; color: #fff; border-color: #B03A2E; }
 
 /* Bottom tabs, like other ride apps. Each panel says which tab it belongs to (data-tab). */
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; justify-content: space-around; gap: 2px; background: var(--surface); border-top: 1px solid var(--line); padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); box-shadow: 0 -6px 18px rgba(10, 16, 22, 0.08); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100; display: flex; justify-content: space-around; gap: 2px; background: var(--surface); border-top: 1px solid var(--line); padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); box-shadow: 0 -6px 18px rgba(10, 16, 22, 0.08); }
 .tabbar button { flex: 1 1 0; min-width: 0; max-width: 128px; min-height: 52px; background: none; border: 0; font: inherit; font-size: 0.72rem; font-weight: 600; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
 .tabbar .tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tabbar .tab-ico { display: grid; place-items: center; width: 54px; height: 30px; border-radius: 999px; transition: background .15s; }
@@ -538,7 +540,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
 .past-feature .past-row { border-bottom: 0; padding: 14px 14px 8px; }
 .past-feature .chips { display: flex; gap: 10px; flex-wrap: wrap; padding: 0 14px 14px 92px; }
 .chip-btn { font: inherit; font-weight: 700; font-size: 0.9rem; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
-.static-map { position: relative; height: 170px; background: var(--surface-2); }
+.static-map { position: relative; height: 170px; background: var(--surface-2); z-index: 0; isolation: isolate; }
 .static-map .leaflet-container { height: 100%; background: var(--surface-2); }
 .map-chip { position: absolute; z-index: 500; top: 10px; left: 10px; background: var(--surface); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 0.85rem; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 .trip-detail { display: flex; flex-direction: column; gap: 16px; }
@@ -743,7 +745,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
             <h2>Route</h2>
             <div class="route-links"><a id="route-link" href="https://www.google.com/maps" target="_blank" rel="noopener">Open in Google Maps</a></div>
           </div>
-          <div class="map-wrap" id="map-wrap" hidden><iframe id="map-frame" title="Route map from pick-up to destination" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+          <div class="map-wrap" id="map-wrap" hidden><div class="form-map" id="form-map" role="img" aria-label="Route map from pick-up to destination"></div></div>
           <p class="route-info" id="route-info"></p>
         </div>
 
@@ -754,7 +756,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
             <button type="button" class="btn btn-ghost btn-sm" id="demo-wallet" hidden>Add R2,000 test money</button>
           </div>
           <p class="hint" id="wallet-note" style="margin:10px 0 0">Top up before you book. Every trip is paid from your wallet, so drivers know the money is there.</p>
-          <div class="topup-box">
+          <div class="topup-box" id="wallet-topup">
             <div class="label">How to top up</div>
             <p id="wallet-info"></p>
             <div>Your reference: <span class="ref" id="wallet-ref2">—</span></div>
@@ -1445,6 +1447,10 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   const codeFor = (id) => "SH-" + String(id || "").replace(/[^a-z0-9]/gi, "").slice(0, 6).toUpperCase();
   const PAYMENT_INFO_RAW = String(window.SIYAHAMBA_PAYMENT_INFO || "").trim();
   const CARD_PAY_URL = /^https:\/\//.test(String(window.SIYAHAMBA_CARD_PAY_URL || "")) ? String(window.SIYAHAMBA_CARD_PAY_URL) : "";
+  // Card and instant EFT payments with PayFast (needs the Cloud Functions in /functions deployed). See PAYMENTS.md.
+  const CARD_PAYMENTS = window.SIYAHAMBA_CARD_PAYMENTS === true;
+  const FN_REGION = "europe-west1";
+  let fns = null;
   const tripRef = (id) => "TR-" + String(id || "").replace(/[^a-z0-9]/gi, "").slice(0, 6).toUpperCase();
   const VET = {
     incomplete: { cls: "incomplete", title: "Complete your profile", text: "Add your details and documents, then send them for review. You can accept jobs once you're approved." },
@@ -1466,6 +1472,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   const PAYMENT_INFO = PAYMENT_INFO_RAW || String(window.SIYAHAMBA_TOPUP_INFO || "").trim() || "Ask Siyahamba for the bank details.";
 
   const STATUS = {
+    unpaid:    { label: "Waiting for payment", cls: "open" },
     open:      { label: "Waiting for a driver", cls: "open" },
     accepted:  { label: "Driver assigned", cls: "go" },
     enroute:   { label: "Driver on the way", cls: "go" },
@@ -1545,32 +1552,40 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     for (const k of ["seven", "quantum", "sprinter", "midibus", "coach"]) if (pax <= VEHICLES[k].seats) return { key: k, count: 1 };
     return { key: "coach", count: Math.ceil(pax / VEHICLES.coach.seats) };
   }
+  // The passenger sees simple lines that add up exactly to the final amount.
+  // Vehicle size, minimum prices and rounding are worked into those lines, not shown separately.
   function quote(q) {
     const v = pickVehicle(q.pax, q.vehicle);
     const veh = VEHICLES[v.key];
-    const rows = [];
+    const items = [], notes = [];
     let per;
     if (q.type === "short") {
-      per = Math.max(RATES.shortMin, RATES.shortBase + RATES.shortPerKm * q.km);
-      rows.push(["Call-out", money(RATES.shortBase)], [q.km + " km × " + money(RATES.shortPerKm), money(RATES.shortPerKm * q.km)]);
+      const base = RATES.shortBase + RATES.shortPerKm * q.km;
+      items.push(["Call-out", RATES.shortBase], ["Distance, " + q.km + " km", RATES.shortPerKm * q.km]);
+      per = Math.max(RATES.shortMin, base);
       let hour = new Date().getHours();
       if (q.when && q.when !== "now") { const d = new Date(q.when); if (!isNaN(d)) hour = d.getHours(); }
-      if (hour >= 20 || hour < 5) { rows.push(["Night trip +15%", money(per * RATES.nightPct)]); per *= 1 + RATES.nightPct; }
-      if (q.luggage === "trailer") { per += RATES.trailerShort; rows.push(["Luggage trailer", money(RATES.trailerShort)]); }
+      if (hour >= 20 || hour < 5) { items.push(["Night trip", per * RATES.nightPct]); per *= 1 + RATES.nightPct; }
+      if (q.luggage === "trailer") { per += RATES.trailerShort; items.push(["Luggage trailer", RATES.trailerShort]); }
     } else {
       const driveKm = q.roundTrip ? q.km * 2 : q.km;
       per = RATES.longPerKm * driveKm;
-      rows.push(["Drive there, " + q.km + " km", money(RATES.longPerKm * q.km)]);
-      if (q.roundTrip) rows.push(["Drive back with the group, " + q.km + " km", money(RATES.longPerKm * q.km)]);
+      items.push(["Drive there, " + q.km + " km", RATES.longPerKm * q.km]);
+      if (q.roundTrip) items.push(["Drive back with the group, " + q.km + " km", RATES.longPerKm * q.km]);
       const tolls = Math.round(RATES.tollPerKm * driveKm);
-      per += tolls; rows.push(["Toll allowance", money(tolls)]);
-      if (q.roundTrip && q.nights > 0) rows.push(["Driver waits " + q.nights + " night" + (q.nights === 1 ? "" : "s"), "Driver's own cost"]);
-      if (q.crossBorder) { per += RATES.crossBorder; rows.push(["Cross-border permit and costs", money(RATES.crossBorder)]); }
-      if (q.luggage === "trailer") { per += RATES.trailerLong; rows.push(["Luggage trailer", money(RATES.trailerLong)]); }
+      per += tolls; items.push(["Toll allowance", tolls]);
+      if (q.roundTrip && q.nights > 0) notes.push(["Driver waits " + q.nights + " night" + (q.nights === 1 ? "" : "s"), "Driver's own cost"]);
+      if (q.crossBorder) { per += RATES.crossBorder; items.push(["Cross-border permit and costs", RATES.crossBorder]); }
+      if (q.luggage === "trailer") { per += RATES.trailerLong; items.push(["Luggage trailer", RATES.trailerLong]); }
       per = Math.max(RATES.longMin, per);
     }
-    if (veh.mult !== 1) rows.push([veh.short + (veh.mult < 1 ? " (smaller vehicle) ×" : " (bigger vehicle) ×") + veh.mult, ""]);
     const total = round10(per * veh.mult * v.count);
+    // Share the final amount across the lines in proportion; any rand left over goes on the biggest line.
+    const raw = items.reduce((t, x) => t + x[1], 0) || 1;
+    const amounts = items.map((x) => Math.round(x[1] * total / raw));
+    const big = amounts.indexOf(Math.max(...amounts));
+    amounts[big] += total - amounts.reduce((t, a) => t + a, 0);
+    const rows = items.map((x, i) => [x[0], money(amounts[i])]).concat(notes);
     rows.push(["Vehicles", v.count + " × " + veh.short]);
     return { total, perPerson: total / q.pax, vehicle: v.key, count: v.count, rows };
   }
@@ -1814,7 +1829,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   }
   // Home-screen strips, badges and the account card. Called on every render.
   function renderTabs(mine, jobs, openCount) {
-    const live = mine.filter((r) => ["open", "accepted", "enroute", "ontrip"].includes(r.status));
+    const live = mine.filter((r) => ["unpaid", "open", "accepted", "enroute", "ontrip"].includes(r.status));
     setBadge("activity", live.length);
     const cur = live[0];
     nowStrip($("p-now"), cur ? (STATUS[cur.status] || {}).label : "", cur ? cur.pickup + " → " + cur.dropoff : "", "View trip", "activity");
@@ -1907,7 +1922,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     address: { text: "", placeId: null, ll: null },
     daddress: { text: "", placeId: null, ll: null }
   };
-  const route = { km: 0, min: 0, source: "" };
+  const route = { km: 0, min: 0, source: "", from: null, to: null, polyline: "" };
   let kmManual = false;
 
   function newToken() {
@@ -2053,14 +2068,17 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   async function googleRoute(o, d) {
     const res = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": MAPS_KEY, "X-Goog-FieldMask": "routes.distanceMeters,routes.duration" },
+      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": MAPS_KEY, "X-Goog-FieldMask": "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline,routes.legs.startLocation,routes.legs.endLocation" },
       body: JSON.stringify({ origin: waypoint(o), destination: waypoint(d), travelMode: "DRIVE", regionCode: "za", languageCode: "en", units: "METRIC" })
     });
     if (!res.ok) throw new Error("Routes " + res.status + ": " + (await res.text()).slice(0, 300));
     const j = await res.json();
     const r = j.routes && j.routes[0];
     if (!r || !r.distanceMeters) throw new Error("No driving route found");
-    return { km: Math.max(1, Math.round(r.distanceMeters / 1000)), min: Math.round(parseInt(r.duration || "0", 10) / 60) };
+    const ll = (loc) => loc && loc.latLng ? [loc.latLng.latitude, loc.latLng.longitude] : null;
+    const legs = r.legs || [];
+    return { km: Math.max(1, Math.round(r.distanceMeters / 1000)), min: Math.round(parseInt(r.duration || "0", 10) / 60),
+      from: ll(legs[0] && legs[0].startLocation), to: ll(legs.length && legs[legs.length - 1].endLocation), polyline: (r.polyline && r.polyline.encodedPolyline) || "" };
   }
   function durText(min) {
     if (!min) return "";
@@ -2068,7 +2086,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     return hrs ? hrs + " h " + (m ? m + " min" : "") : m + " min";
   }
 
-  let routeTimer = null, routeSeq = 0, lastMapSrc = "";
+  let routeTimer = null, routeSeq = 0, formMap = null;
   function placesChanged() {
     kmManual = false;
     clearTimeout(routeTimer);
@@ -2095,16 +2113,16 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     if (!ready) { route.km = 0; route.min = 0; route.source = ""; return; }
     $("route-link").href = dirUrl(o, d);
     if (MAPS_KEY) {
-      const src = "https://www.google.com/maps/embed/v1/directions?key=" + encodeURIComponent(MAPS_KEY) +
-        "&origin=" + encodeURIComponent(mapParam(o)) + "&destination=" + encodeURIComponent(mapParam(d)) + "&mode=driving&region=za";
-      if (src !== lastMapSrc) { $("map-frame").src = src; lastMapSrc = src; }
-      $("map-wrap").hidden = false;
       const my = ++routeSeq;
       $("route-info").textContent = "Finding the driving route…";
       try {
         const r = await googleRoute(o, d);
         if (my !== routeSeq) return;
         Object.assign(route, r, { source: "google" });
+        $("map-wrap").hidden = false;
+        if (!formMap) formMap = makeMap($("form-map"), { interactive: true });
+        const path = r.polyline ? decodePolyline(r.polyline) : [r.from, r.to].filter(Boolean);
+        formMap.set({ start: r.from || o.ll, end: r.to || d.ll, path });
         if (!kmManual) $("f-km").value = r.km;
         hint.textContent = "Driving distance from " + from + " to " + to + ", by Google Maps.";
         $("route-info").textContent = r.km + " km by road from " + from + " to " + to + ", about " + durText(r.min) + " of driving.";
@@ -2119,6 +2137,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       $("map-wrap").hidden = true;
       $("route-info").textContent = "Tap Open in Google Maps to see the route.";
     }
+    Object.assign(route, { from: null, to: null, polyline: "" });
     if (o.ll && d.ll) {
       const km = roadKm(o.ll, d.ll);
       Object.assign(route, { km, min: 0, source: "estimate" });
@@ -2131,7 +2150,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     refreshQuote();
   }
   $("f-km").addEventListener("input", () => { kmManual = true; $("km-hint").textContent = "Using the distance you typed."; refreshQuote(); });
-  ["f-pax", "f-vehicle", "f-luggage", "f-nights", "f-datetime"].forEach((id) => $(id).addEventListener("input", refreshQuote));
+  ["f-pax", "f-vehicle", "f-luggage", "f-nights", "f-datetime", "f-pay"].forEach((id) => $(id).addEventListener("input", refreshQuote));
 
 
   function readForm() {
@@ -2153,7 +2172,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       contactPhone: $("f-phone").value.trim(),
       contactEmail: $("f-email").value.trim(),
       payMode: $("f-pay").value,
-      payment: $("f-pay").selectedOptions[0].textContent,
+      payment: ($("f-pay").selectedOptions[0] || {}).textContent || "",
       notes: $("f-notes").value.trim(),
       crossBorder: isCrossBorder(),
       pickupPlaceId: sel.pickup.placeId || null,
@@ -2165,7 +2184,10 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       dropAddressLL: sel.daddress.text ? sel.daddress.ll || null : null,
       dropoffLL: sel.dropoff.ll || null,
       durationMin: !kmManual && route.source === "google" ? route.min : 0,
-      kmSource: kmManual ? "typed" : route.source || "typed"
+      kmSource: kmManual ? "typed" : route.source || "typed",
+      routeFrom: route.source === "google" && route.from ? route.from : null,
+      routeTo: route.source === "google" && route.to ? route.to : null,
+      routePolyline: route.source === "google" && route.polyline && route.polyline.length < 20000 ? route.polyline : null
     };
   }
 
@@ -2228,7 +2250,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       el.hidden = false;
     });
   }
-  function destLL(r) { return Array.isArray(r.dropAddressLL) ? r.dropAddressLL : Array.isArray(r.dropoffLL) ? r.dropoffLL : findPlace(r.dropoff); }
+  function destLL(r) { return Array.isArray(r.routeTo) ? r.routeTo : Array.isArray(r.dropAddressLL) ? r.dropAddressLL : Array.isArray(r.dropoffLL) ? r.dropoffLL : findPlace(r.dropoff); }
   function weatherFor(r) {
     if (r.type !== "long") return null;
     const el = h("div", { class: "wx" }); el.hidden = true;
@@ -2236,11 +2258,11 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     return el;
   }
   let wxTimer = 0;
-  function updateQuoteWeather(f) {
+  function updateQuoteWeather(f, exactTo) {
     clearTimeout(wxTimer);
     const el = $("q-weather");
     if (f.type !== "long" || !f.dropoff) { el.hidden = true; delete el.dataset.wx; return; }
-    wxTimer = setTimeout(() => fillWeather(el, f.dropAddressLL || f.dropoffLL || findPlace(f.dropoff), f.when, f.dropoff), 400);
+    wxTimer = setTimeout(() => fillWeather(el, exactTo || f.dropAddressLL || f.dropoffLL || findPlace(f.dropoff), f.when, f.dropoff), 400);
   }
 
   function refreshQuote() {
@@ -2258,7 +2280,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       return;
     }
     const small = vehicleTooSmall(f);
-    updateQuoteWeather(f);
+    updateQuoteWeather(f, route.source === "google" ? route.to : null);
     if (small) {
       $("q-total").textContent = "—";
       $("q-per").textContent = "Choose a bigger vehicle";
@@ -2269,8 +2291,9 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     const q = quote(f);
     $("q-total").textContent = money(q.total);
     const bal = walletBalance(), shortBy = q.total - bal;
-    $("pay-hint").className = "hint" + (shortBy > 0 && walletKnown() ? " warn-text" : "");
-    $("pay-hint").textContent = !walletKnown() ? "The final amount comes off your wallet when you book. Siyahamba holds it and only pays the driver after you arrive."
+    $("pay-hint").className = "hint" + (shortBy > 0 && walletKnown() && !payingByCard() ? " warn-text" : "");
+    $("pay-hint").textContent = payingByCard() ? "You pay " + money(q.total) + " securely with PayFast when you tap Request taxi. Siyahamba holds it and only pays the driver after you arrive."
+      : !walletKnown() ? "The final amount comes off your wallet when you book. Siyahamba holds it and only pays the driver after you arrive."
       : shortBy > 0 ? "Your wallet has " + money(bal) + ". Top up at least " + money(shortBy) + " more to book this trip."
       : "Your wallet has " + money(bal) + ". " + money(q.total) + " comes off when you book. Siyahamba only pays the driver after you arrive.";
     $("q-per").textContent = "About " + money(q.perPerson) + " per person for " + f.pax + " people";
@@ -2366,13 +2389,25 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     }
     const q = quote(f);
     const email = f.contactEmail; delete f.contactEmail;   // kept private in the profile, not on the trip
-    const data = { ...f, payMode: "wallet", payment: "Siyahamba wallet", payStatus: "held", heldAt: Date.now(), vehicle: q.vehicle, vehicles: q.count, fare: q.total, status: "open", requesterId: store.me, createdAt: Date.now(), updatedAt: Date.now() };
+    const byCard = payingByCard();
+    const data = byCard
+      ? { ...f, payMode: "card", payment: "Card or instant EFT (PayFast)", payStatus: "unpaid", vehicle: q.vehicle, vehicles: q.count, fare: q.total, status: "unpaid", requesterId: store.me, createdAt: Date.now(), updatedAt: Date.now() }
+      : { ...f, payMode: "wallet", payment: "Siyahamba wallet", payStatus: "held", heldAt: Date.now(), vehicle: q.vehicle, vehicles: q.count, fare: q.total, status: "open", requesterId: store.me, createdAt: Date.now(), updatedAt: Date.now() };
     const btn = $("submit-btn"); btn.disabled = true; btn.textContent = "Paying and sending…";
     try {
       if (store.mode === "db") {
         // Save their details first, so Siyahamba knows who a top-up is from even before the first trip.
         await store.db.doc("profiles/" + store.me).set({ name: f.contactName, phone: f.contactPhone, email, updatedAt: Date.now() }, { merge: true }).catch((e) => console.warn(e));
         await ensureWallet();
+      }
+      if (byCard) {
+        const ref = store.db.collection("requests").doc();
+        await ref.set(data);
+        $("f-notes").value = "";
+        msg.classList.add("ok"); msg.textContent = "Taking you to PayFast to pay " + money(data.fare) + "…";
+        const ok = await startPayment(ref.id);
+        if (!ok) { msg.className = "form-msg err"; msg.textContent = "Your trip is saved, but we couldn't open PayFast. Tap Pay now on the trip in Activity."; openTripId = null; goTab("activity"); }
+        return;
       }
       const res = await store.book(data);
       if (!res.ok) {
@@ -2391,6 +2426,47 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       msg.textContent = err && err.code === "quota_exceeded" ? "The request list is full. Ask the app owner to clear old trips." : "Your request didn't send. Check your connection and try again.";
     } finally { btn.disabled = !store.canWrite; btn.textContent = "Request taxi"; }
   });
+
+  /* ---------- Card payments (PayFast) ---------- */
+  const payConfirming = {};   // trips we've just come back from PayFast for
+  const heldOf = (r) => (Number(r.amountPaid) || Number(r.fare) || 0) - (Number(r.refunded) || 0);   // card money still held
+  // Asks the server for a signed PayFast form and goes to PayFast. Returns false if that didn't work.
+  async function startPayment(tripId, offerDriver) {
+    if (!fns) return false;
+    try {
+      const res = await fns.httpsCallable("payfastStart")({ tripId, offerDriver: offerDriver || null });
+      const { url, fields } = res.data || {};
+      if (!/^https:\/\/(sandbox|www)\.payfast\.co\.za\//.test(url || "")) throw new Error("Unexpected payment page");
+      const form = h("form", { method: "POST", action: url, style: "display:none" }, ...fields.map(([k, v]) => h("input", { type: "hidden", name: k, value: String(v) })));
+      document.body.append(form);
+      toast(h("span", { text: "Taking you to PayFast…" }));
+      form.submit();
+      return true;
+    } catch (e) {
+      console.warn(e);
+      toast(h("span", { text: (e && e.message && e.code !== "internal" ? e.message + " " : "") + "We couldn't open PayFast. Try again." }));
+      return false;
+    }
+  }
+  function payNowButton(r, label) {
+    return h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; if (!(await startPayment(r.id))) b.disabled = false; } }, label || "Pay " + money(r.fare) + " now");
+  }
+  // Coming back from PayFast: ?pay=done|cancelled&trip=ID
+  const payReturn = (() => {
+    try {
+      const q = new URLSearchParams(location.search), state = q.get("pay"), trip = q.get("trip");
+      if (!state) return null;
+      history.replaceState(history.state, "", location.pathname + (location.hash || "#passenger"));
+      if (state === "done" && trip) payConfirming[trip] = Date.now();
+      return { state, trip };
+    } catch (e) { return null; }
+  })();
+  function announcePayReturn() {
+    if (!payReturn) return;
+    goTab("activity");
+    toast(h("span", { text: payReturn.state === "done" ? "Thank you. PayFast is confirming your payment. Your request goes to drivers as soon as it's confirmed."
+      : "Payment cancelled. Your trip is saved: tap Pay now when you're ready." }));
+  }
 
   /* ---------- Cards ---------- */
   function routeLine(r) {
@@ -2468,6 +2544,140 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   }
   const isActive = (r) => ["accepted", "enroute", "ontrip"].includes(r.status);
 
+  /* ---------- Maps: Google Maps everywhere (OpenStreetMap only if Google can't load) ---------- */
+  // Each map keeps what it should show (start, end, road path, taxi) and draws it with Google Maps.
+  // If Google Maps isn't set up or fails to load, the same map is drawn with OpenStreetMap instead.
+  const GMAP_NIGHT = [
+    { elementType: "geometry", stylers: [{ color: "#1d2733" }] }, { elementType: "labels.text.stroke", stylers: [{ color: "#1d2733" }] },
+    { elementType: "labels.text.fill", stylers: [{ color: "#8d9aa8" }] },
+    { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#c9d2da" }] },
+    { featureType: "poi", elementType: "labels.text.fill", stylers: [{ color: "#7f8c99" }] },
+    { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#1f3a33" }] },
+    { featureType: "road", elementType: "geometry", stylers: [{ color: "#33414f" }] },
+    { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#1a232d" }] },
+    { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#a3afbb" }] },
+    { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#5a4a1c" }] },
+    { featureType: "road.highway", elementType: "geometry.stroke", stylers: [{ color: "#2a2410" }] },
+    { featureType: "road.highway", elementType: "labels.text.fill", stylers: [{ color: "#e6cf8f" }] },
+    { featureType: "transit", elementType: "geometry", stylers: [{ color: "#2a3542" }] },
+    { featureType: "water", elementType: "geometry", stylers: [{ color: "#0e1a26" }] },
+    { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#4e6d8c" }] }
+  ];
+  let gmaps = null, gmapsFailed = false;
+  const allMaps = new Set();
+  function loadGoogleMaps() {
+    if (!MAPS_KEY || gmapsFailed) return Promise.resolve(false);
+    if (window.google && google.maps && google.maps.Map) return Promise.resolve(true);
+    if (!gmaps) gmaps = new Promise((resolve) => {
+      window.__siyahambaMaps = () => resolve(true);
+      const sc = document.createElement("script");
+      sc.src = "https://maps.googleapis.com/maps/api/js?key=" + encodeURIComponent(MAPS_KEY) + "&v=weekly&region=ZA&language=en&loading=async&callback=__siyahambaMaps";
+      sc.async = true;
+      sc.onerror = () => { gmapsFailed = true; resolve(false); };
+      document.head.append(sc);
+      setTimeout(() => { if (!(window.google && google.maps && google.maps.Map)) { gmapsFailed = true; resolve(false); } }, 15000);
+    });
+    return gmaps;
+  }
+  // Google calls this if the key isn't allowed to show maps (for example, Maps JavaScript API not turned on).
+  window.gm_authFailure = () => { console.warn("Google Maps refused the key; using OpenStreetMap maps instead."); gmapsFailed = true; allMaps.forEach((m) => m.rebuild()); };
+  const isDark = () => document.documentElement.dataset.theme === "dark";
+  new MutationObserver(() => allMaps.forEach((m) => m.restyle())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  function decodePolyline(str) {
+    const pts = []; let i = 0, lat = 0, lng = 0;
+    while (i < str.length) {
+      for (const k of [0, 1]) {
+        let shift = 0, result = 0, b;
+        do { b = str.charCodeAt(i++) - 63; result |= (b & 0x1f) << shift; shift += 5; } while (b >= 0x20 && i < str.length);
+        const d = result & 1 ? ~(result >> 1) : result >> 1;
+        if (k === 0) lat += d; else lng += d;
+      }
+      pts.push([lat / 1e5, lng / 1e5]);
+    }
+    return pts;
+  }
+  function tripPath(r) {
+    if (r.routePolyline) { try { const p = decodePolyline(r.routePolyline); if (p.length > 1) return p; } catch (e) { /* fall back to a straight line */ } }
+    const [a, b] = [pickupLL(r) || findPlace(r.pickup), destLL(r)];
+    return a && b ? [a, b] : [];
+  }
+  // makeMap(el, { interactive }) -> { set({ start, end, path, taxi }), fit(), rebuild(), restyle() }
+  function makeMap(el, opts) {
+    const state = { start: null, end: null, path: [], taxi: null };
+    let backend = null, canvas = null, token = 0;
+    const m = {
+      set(patch) { Object.assign(state, patch); if (backend) backend.draw(); return m; },
+      fit(maxZoom) { state.maxZoom = maxZoom || state.maxZoom; if (backend) backend.fit(); },
+      resize() { if (backend && backend.resize) backend.resize(); },
+      restyle() { if (backend && backend.restyle) backend.restyle(); },
+      rebuild() {
+        const my = ++token;
+        if (canvas) canvas.remove();
+        canvas = h("div", { class: "map-canvas" }); el.prepend(canvas); backend = null;
+        loadGoogleMaps().then((ok) => {
+          if (my !== token) return;
+          if (!(ok && !gmapsFailed) && !window.L) { window.addEventListener("load", () => { if (my === token && window.L) m.rebuild(); }, { once: true }); return; }
+          backend = ok && !gmapsFailed ? googleBackend(canvas, state, opts) : leafletBackend(canvas, state, opts);
+          backend.draw(); backend.fit();
+        });
+      },
+      get kind() { return backend ? backend.kind : ""; }
+    };
+    allMaps.add(m);
+    m.rebuild();
+    return m;
+  }
+  function boundsPoints(state) { return [state.start, state.end, state.taxi, ...(state.path || [])].filter((x) => Array.isArray(x)); }
+  function googleBackend(canvas, state, opts) {
+    const g = google.maps, interactive = !!(opts && opts.interactive);
+    const map = new g.Map(canvas, { center: { lat: -26.2, lng: 28.05 }, zoom: 11, disableDefaultUI: true, zoomControl: interactive, fullscreenControl: interactive,
+      gestureHandling: interactive ? "cooperative" : "none", keyboardShortcuts: interactive, clickableIcons: false, styles: isDark() ? GMAP_NIGHT : null,
+      backgroundColor: isDark() ? "#1d2733" : "#e8ecef" });
+    const pos = (ll) => ({ lat: ll[0], lng: ll[1] });
+    const dot = (color) => ({ path: g.SymbolPath.CIRCLE, scale: 7, fillColor: "#ffffff", fillOpacity: 1, strokeColor: color, strokeWeight: 4 });
+    const taxiIcon = { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#F2B705" stroke="#1B2631" stroke-width="3"/><g transform="translate(8 8) scale(0.85)">' + TAXI_SVG.replace(/<\/?svg[^>]*>/g, "") + "</g></svg>"),
+      scaledSize: new g.Size(36, 36), anchor: new g.Point(18, 18) };
+    let start = null, end = null, line = null, taxi = null;
+    return {
+      kind: "google",
+      draw() {
+        if (state.start) { start = start || new g.Marker({ map, icon: dot("#1A7F52"), title: "Pick-up", zIndex: 2 }); start.setPosition(pos(state.start)); } else if (start) { start.setMap(null); start = null; }
+        if (state.end) { end = end || new g.Marker({ map, icon: dot("#14202B"), title: "Destination", zIndex: 2 }); end.setPosition(pos(state.end)); } else if (end) { end.setMap(null); end = null; }
+        if (state.path && state.path.length > 1) { line = line || new g.Polyline({ map, strokeColor: "#1A7F52", strokeOpacity: 0.9, strokeWeight: 5 }); line.setPath(state.path.map(pos)); } else if (line) { line.setMap(null); line = null; }
+        if (state.taxi) { taxi = taxi || new g.Marker({ map, icon: taxiIcon, title: "The taxi", zIndex: 10 }); taxi.setPosition(pos(state.taxi)); } else if (taxi) { taxi.setMap(null); taxi = null; }
+      },
+      fit() {
+        const pts = boundsPoints(state); if (!pts.length) return;
+        if (pts.length === 1) { map.setCenter(pos(pts[0])); map.setZoom(14); return; }
+        const b = new g.LatLngBounds(); pts.forEach((p) => b.extend(pos(p)));
+        map.fitBounds(b, 36);
+        g.event.addListenerOnce(map, "idle", () => { if (map.getZoom() > (state.maxZoom || 15)) map.setZoom(state.maxZoom || 15); });
+      },
+      resize() { g.event.trigger(map, "resize"); },
+      restyle() { map.setOptions({ styles: isDark() ? GMAP_NIGHT : null, backgroundColor: isDark() ? "#1d2733" : "#e8ecef" }); }
+    };
+  }
+  function leafletBackend(canvas, state, opts) {
+    const interactive = !!(opts && opts.interactive);
+    const map = L.map(canvas, { zoomControl: interactive, attributionControl: true, scrollWheelZoom: false, dragging: interactive, doubleClickZoom: interactive, boxZoom: false, keyboard: interactive, touchZoom: interactive }).setView([-26.2, 28.05], 11);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+    let start = null, end = null, line = null, taxi = null;
+    return {
+      kind: "leaflet",
+      draw() {
+        if (state.path && state.path.length > 1) { if (!line) line = L.polyline(state.path, { color: "#1A7F52", weight: 5, opacity: 0.85 }).addTo(map); else line.setLatLngs(state.path); }
+        if (state.start) { if (!start) start = L.circleMarker(state.start, { radius: 8, color: "#1A7F52", fillColor: "#ffffff", fillOpacity: 1, weight: 4 }).bindTooltip("Pick-up").addTo(map); else start.setLatLng(state.start); }
+        if (state.end) { if (!end) end = L.circleMarker(state.end, { radius: 8, color: "#14202B", fillColor: "#ffffff", fillOpacity: 1, weight: 4 }).bindTooltip("Destination").addTo(map); else end.setLatLng(state.end); }
+        if (state.taxi) { if (!taxi) taxi = L.marker(state.taxi, { icon: L.divIcon({ className: "", html: '<div class="taxi-pin">' + TAXI_SVG + "</div>", iconSize: [30, 30], iconAnchor: [15, 15] }), title: "The taxi", zIndexOffset: 1000 }).addTo(map); else taxi.setLatLng(state.taxi); }
+      },
+      fit() {
+        const pts = boundsPoints(state); if (!pts.length) return;
+        requestAnimationFrame(() => { map.invalidateSize(); if (pts.length === 1) map.setView(pts[0], 14); else map.fitBounds(L.latLngBounds(pts).pad(0.2), { maxZoom: state.maxZoom || 15 }); });
+      },
+      resize() { map.invalidateSize(); }
+    };
+  }
+
   /* ---------- Live map ---------- */
   const maps = {}, trackData = {}, trackSubs = {};
   const TAXI_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1B2631" d="M3 6.5A2.5 2.5 0 0 1 5.5 4h10.2a2.5 2.5 0 0 1 2 1l2.8 3.7c.3.4.5.9.5 1.5V16a1 1 0 0 1-1 1h-1.2a2.5 2.5 0 0 1-4.6 0H9.8a2.5 2.5 0 0 1-4.6 0H4a1 1 0 0 1-1-1zM5 7v3h4V7zm5.5 0v3h4V7zm5.5 0v3h3l-2.3-3z"/></svg>';
@@ -2478,38 +2688,31 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     }, (e) => { console.warn(e); delete trackSubs[tripId]; setTimeout(render, 5000); });
   }
   function tripMap(r) {
-    if (!window.L) return null;
     let m = maps[r.id];
     if (!m) {
+      if (!MAPS_KEY && !window.L) return null;
       const el = h("div", { class: "trip-map", role: "region", "aria-label": "Map of the trip" });
       const note = h("div", { class: "map-note", text: "Waiting for the taxi's location…" });
-      const map = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView([-26.2, 28.05], 11);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
-      const o = placeOf(r, "pickup"), d = { ll: Array.isArray(r.dropAddressLL) ? r.dropAddressLL : placeOf(r, "dropoff").ll }, pts = [];
-      const spot = Array.isArray(r.addressLL) ? r.addressLL : o.ll;
-      if (spot) { L.circleMarker(spot, { radius: 8, color: "#1A7F52", fillColor: "#42C08A", fillOpacity: 1, weight: 3 }).bindTooltip("Pick-up").addTo(map); pts.push(spot); }
-      if (d.ll) { L.circleMarker(d.ll, { radius: 8, color: "#1B2631", fillColor: "#ffffff", fillOpacity: 1, weight: 3 }).bindTooltip("Destination").addTo(map); pts.push(d.ll); }
       el.append(note);
-      m = maps[r.id] = { el, map, note, pts, taxi: null, fitted: false };
-      watchTracking(r.id);
+      const path = tripPath(r);
+      const map = makeMap(el, { interactive: true }).set({ start: pickupLL(r) || findPlace(r.pickup), end: destLL(r), path });
+      m = maps[r.id] = { el, map, note, fitted: false };
     }
     watchTracking(r.id);
-    requestAnimationFrame(() => { m.map.invalidateSize(); updateMap(r.id); });
+    requestAnimationFrame(() => { m.map.resize(); updateMap(r.id); });
     return m.el;
   }
   function updateMap(tripId) {
     const m = maps[tripId]; if (!m) return;
     const t = trackData[tripId];
     if (t && typeof t.lat === "number") {
-      const ll = [t.lat, t.lng];
-      if (!m.taxi) m.taxi = L.marker(ll, { icon: L.divIcon({ className: "", html: '<div class="taxi-pin">' + TAXI_SVG + "</div>", iconSize: [30, 30], iconAnchor: [15, 15] }), title: "The taxi", zIndexOffset: 1000 }).addTo(m.map);
-      else m.taxi.setLatLng(ll);
+      m.map.set({ taxi: [t.lat, t.lng] });
       const secs = Math.max(0, Math.round((Date.now() - (t.at || Date.now())) / 1000));
       m.note.textContent = "Taxi location updated " + (secs < 60 ? secs + " s ago" : Math.round(secs / 60) + " min ago") + (t.speed ? " · " + t.speed + " km/h" : "");
-      if (!m.fitted) { m.map.fitBounds(L.latLngBounds([...m.pts, ll]).pad(0.25), { maxZoom: 15 }); m.fitted = true; }
+      if (!m.fitted) { m.map.fit(15); m.fitted = true; }
     } else {
       m.note.textContent = store.mode === "db" ? "The taxi's location shows once the driver is on the way." : "Live location needs the online version.";
-      if (!m.fitted && m.pts.length) { m.map.fitBounds(L.latLngBounds(m.pts).pad(0.25), { maxZoom: 14 }); m.fitted = true; }
+      if (!m.fitted) { m.map.fit(14); m.fitted = true; }
     }
   }
   setInterval(() => Object.keys(maps).forEach(updateMap), 10000);
@@ -2780,7 +2983,20 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     const s = await ref.get();
     if (!s.exists) await ref.set({ balance: 0, code: walletCode(store.me), createdAt: Date.now(), updatedAt: Date.now() });
   }
+  // With card payments on: "Card or instant EFT" by default; the wallet only when it has money in it.
+  function syncPayOptions() {
+    const sel = $("f-pay"), cur = sel.value, card = CARD_PAYMENTS && store.mode === "db", bal = walletBalance();
+    const opts = card ? [["card", "Card or instant EFT (PayFast)"]].concat(bal > 0 ? [["wallet", "From my Siyahamba wallet (" + money(bal) + ")"]] : []) : [["wallet", "From my Siyahamba wallet"]];
+    const sig = opts.map((o) => o.join(":")).join("|");
+    if (sel.dataset.sig !== sig || !sel.selectedOptions.length) {
+      sel.replaceChildren(...opts.map(([v, t]) => h("option", { value: v, text: t })));
+      sel.dataset.sig = sig;
+      sel.value = opts.some((o) => o[0] === cur) ? cur : opts[0][0];
+    }
+  }
+  const payingByCard = () => CARD_PAYMENTS && store.mode === "db" && $("f-pay").value === "card";
   function renderWallet() {
+    syncPayOptions();
     const code = (wallet && wallet.code) || walletCode(store.me);
     $("wallet-bal").textContent = money(walletBalance());
     $("wallet-ref").textContent = code; $("wallet-ref2").textContent = code;
@@ -2789,7 +3005,10 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     $("demo-wallet").hidden = store.mode === "db";
     $("wallet-claim-form").hidden = store.mode !== "db";
     const signedOut = store.mode === "db" && !isPermanent();
-    $("wallet-note").textContent = signedOut ? "Sign in to see your wallet. Every trip is paid from it before drivers see your request."
+    const cardOn = CARD_PAYMENTS && store.mode === "db";
+    $("wallet-topup").hidden = cardOn;
+    $("wallet-note").textContent = cardOn ? "You pay for each trip by card or instant EFT when you book. Your wallet holds credit from Siyahamba, for example after a problem with a trip, and you can use it to pay for a trip."
+      : signedOut ? "Sign in to see your wallet. Every trip is paid from it before drivers see your request."
       : "Top up before you book. Every trip is paid from your wallet, so drivers know the money is there.";
     const rows = [
       ...walletClaimsMine.filter((c) => c.status === "pending").map((c) => ({ at: c.at, label: "Top-up waiting for Siyahamba to confirm", amt: "+" + money(c.amount), muted: true })),
@@ -2864,7 +3083,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([200, 120, 200]); } catch (e) {}
   }
-  function pickupLL(r) { return Array.isArray(r.addressLL) ? r.addressLL : Array.isArray(r.pickupLL) ? r.pickupLL : null; }
+  function pickupLL(r) { return Array.isArray(r.routeFrom) ? r.routeFrom : Array.isArray(r.addressLL) ? r.addressLL : Array.isArray(r.pickupLL) ? r.pickupLL : null; }
   function kmFromMe(r) { const ll = pickupLL(r); return avail.pos && ll ? Math.round(kmBetween(avail.pos, ll) * 1.25) : null; }
   function rememberPos(ll) { if (Array.isArray(ll)) { safeLS.set("siyahamba.lastPos", [Math.round(ll[0] * 10) / 10, Math.round(ll[1] * 10) / 10]); if (window.siyahambaTheme) siyahambaTheme.apply(); } }
   function refreshPosition() {
@@ -3050,7 +3269,9 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
         h("span", { text: "Waiting for them to confirm. The original price was " + money(r.originalFare) + "." }),
         h("div", null, h("button", { type: "button", class: "linkbtn", onclick: async (e) => {
           const b = e.currentTarget; b.disabled = true;
-          const res = await store.walletTripChange(r, { fare: r.originalFare, offerTo: "", offerAt: Date.now() }, r.originalFare, false).catch((err) => { console.warn(err); return { ok: false }; });
+          const res = r.payMode === "card"
+            ? await store.update(r.id, { fare: r.originalFare, offerTo: "", offerAt: Date.now(), refundDue: heldOf(r) - r.originalFare }).then(() => ({ ok: true }), (err) => { console.warn(err); return { ok: false }; })
+            : await store.walletTripChange(r, { fare: r.originalFare, offerTo: "", offerAt: Date.now() }, r.originalFare, false).catch((err) => { console.warn(err); return { ok: false }; });
           if (!res.ok) { b.disabled = false; if (res.short) toast(h("span", { text: "Top up at least " + money(res.short) + " to go back to the original price." })); }
         } }, "Choose a different offer")));
     }
@@ -3064,10 +3285,18 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
           e.currentTarget.disabled = true;
           const b = e.currentTarget;
           try {
+            if (r.payMode === "card") {
+              const paid = heldOf(r);
+              if (o.amount > paid) { if (!(await startPayment(r.id, o.driverId))) b.disabled = false; return; }
+              await store.update(r.id, { fare: o.amount, offerTo: o.driverId, offerAt: Date.now(), originalFare: r.originalFare || r.fare, refundDue: paid - o.amount });
+              return;
+            }
             const res = await store.walletTripChange(r, { fare: o.amount, offerTo: o.driverId, offerAt: Date.now(), originalFare: r.originalFare || r.fare }, o.amount, false);
             if (!res.ok) { b.disabled = false; toast(h("span", { text: res.short ? "Top up at least " + money(res.short) + " to take this offer." : "This trip changed. Try again." })); if (res.short) { goTab("wallet"); $("wallet-panel").scrollIntoView({ behavior: "smooth" }); } }
           } catch (err) { console.warn(err); b.disabled = false; }
-        } }, "Accept " + money(o.amount) + (o.amount > r.fare ? " (pay " + money(o.amount - r.fare) + " more)" : o.amount < r.fare ? " (get " + money(r.fare - o.amount) + " back)" : "")))));
+        } }, "Accept " + money(o.amount) + (r.payMode === "card"
+          ? (o.amount > heldOf(r) ? " (pay " + money(o.amount - heldOf(r)) + " more by card)" : o.amount < heldOf(r) ? " (" + money(heldOf(r) - o.amount) + " refunded to your card)" : "")
+          : o.amount > r.fare ? " (pay " + money(o.amount - r.fare) + " more)" : o.amount < r.fare ? " (get " + money(r.fare - o.amount) + " back)" : "")))));
   }
 
   /* ---------- Owner: business charts ---------- */
@@ -3139,7 +3368,8 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     const ref = tripRef(r.id), when = r.when && r.when !== "now" ? new Date(r.when) : new Date(r.acceptedAt || r.createdAt);
     const veh = VEHICLES[r.driverVehicle || r.vehicle] || VEHICLES.quantum;
     const fee = Number(r.commission) || 0;
-    const paidHow = r.payMode === "wallet" ? ({ released: "Paid from the Siyahamba wallet. Paid out to the driver.", refunded: "Paid from the Siyahamba wallet. Refunded." }[r.payStatus] || "Paid from the Siyahamba wallet. Held by Siyahamba until the trip is confirmed.")
+    const paidHow = r.payMode === "card" ? "Paid by card or instant EFT through PayFast" + (r.pfPaymentId ? " (PayFast ref " + r.pfPaymentId + ")" : "") + "." + (r.payStatus === "released" ? " Paid out to the driver." : "")
+      : r.payMode === "wallet" ? ({ released: "Paid from the Siyahamba wallet. Paid out to the driver.", refunded: "Paid from the Siyahamba wallet. Refunded." }[r.payStatus] || "Paid from the Siyahamba wallet. Held by Siyahamba until the trip is confirmed.")
       : r.payMode === "secure" ? ({ released: "Paid in the app. Paid out to the driver.", held: "Paid in the app. Held by Siyahamba.", refunded: "Paid in the app. Refunded." }[r.payStatus] || "Pay in the app")
       : (r.payment || "Paid to the driver");
     const row = (k, v) => "<tr><th>" + esc(k) + "</th><td>" + esc(v) + "</td></tr>";
@@ -3203,7 +3433,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   }
   function supportBox(r, role) {
     if (store.mode !== "db") return null;
-    const canReport = role === "passenger" ? r.status !== "open" || r.issueStatus : ["accepted", "enroute", "ontrip", "completed", "cancelled"].includes(r.status);
+    const canReport = role === "passenger" ? !["open", "unpaid"].includes(r.status) || r.issueStatus : ["accepted", "enroute", "ontrip", "completed", "cancelled"].includes(r.status);
     if (!r.issueStatus && !canReport) return null;
     if (r.issueStatus) watchMessages(r.id);
     const wrap = h("div");
@@ -3343,7 +3573,29 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   }
 
   function payBox(r) {
-    if (r.payMode !== "wallet" && r.payMode !== "secure") return null;
+    if (r.payMode === "card") {
+      const paid = Number(r.amountPaid) || 0, due = Number(r.refundDue) || 0;
+      if (r.status === "unpaid") {
+        const checking = payConfirming[r.id] && Date.now() - payConfirming[r.id] < 10 * 60e3;
+        return h("div", { class: "pay-box" }, h("b", { class: "t", text: checking ? "Confirming your payment…" : "Pay " + money(r.fare) + " to send your request" }),
+          h("p", { text: checking ? "PayFast is confirming your payment. This usually takes a few seconds. Your request goes to drivers as soon as it's confirmed."
+            : "Pay by card or instant EFT with PayFast. Drivers see your request as soon as it's paid." }),
+          h("div", { class: "actions", style: "margin:0" }, payNowButton(r, checking ? "Pay again" : null)));
+      }
+      if (r.payStatus === "refund_due") return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Refund of " + money(due || paid) + " to your card" }), h("p", { text: "Siyahamba refunds it through PayFast. It usually reaches you within a few working days." }));
+      if (r.payStatus === "refunded") return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Refunded to your card" }), h("p", { text: money(r.refunded || paid) + " was refunded through PayFast." }));
+      if (due > 0 && r.status !== "cancelled") {
+        const box = payBoxPaid(r);
+        if (box) box.append(h("p", { text: money(due) + " of what you paid will be refunded to your card, because the driver's price was lower." }));
+        return box;
+      }
+      return payBoxPaid(r);
+    }
+    return payBoxPaid(r);
+  }
+  function payBoxPaid(r) {
+    if (r.payMode !== "wallet" && r.payMode !== "secure" && r.payMode !== "card") return null;
+    const how = r.payMode === "card" ? "Paid by card: " : "Paid from your wallet: ";
     const ps = r.payStatus || "held";
     if (r.status === "cancelled") {
       if (ps === "refunded") return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Refunded to your wallet" }), h("p", { text: money(r.fare) + " is back in your Siyahamba wallet." }));
@@ -3361,21 +3613,20 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
         } }, "Yes, pay the driver")));
     }
     if (r.passengerConfirmed) return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Thanks for confirming" }), h("p", { text: "Siyahamba is paying the driver." }));
-    return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Paid from your wallet: " + money(r.fare) }), h("p", { text: "Siyahamba holds it safely and only pays the driver after you arrive and confirm." }));
+    return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: how + money(r.fare) }), h("p", { text: "Siyahamba holds it safely and only pays the driver after you arrive and confirm." }));
   }
   /* ---------- Activity: past trips and trip details (like other ride apps) ---------- */
   let openTripId = null;
   const staticMaps = {};
   const MINIBUS_SVG = '<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M6 12c0-3 2-5 5-5h30c2 0 3.6.8 4.8 2.3l8.6 10.6c1 1.2 1.6 2.8 1.6 4.4V30a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="#F7F9FB" stroke="#9AA7B3" stroke-width="1.5"/><path d="M10 11h8v8h-8zM21 11h8v8h-8zM32 11h8v8h-8zM43 11h1.5c.9 0 1.7.4 2.3 1.1l5.2 6.9H43z" fill="#2B3A48"/><path d="M6 23h50" stroke="#F2B705" stroke-width="3"/><circle cx="17" cy="32" r="5" fill="#1B2631"/><circle cx="17" cy="32" r="2" fill="#C9D2DA"/><circle cx="47" cy="32" r="5" fill="#1B2631"/><circle cx="47" cy="32" r="2" fill="#C9D2DA"/></svg>';
   const needsAction = (r) => r.status === "completed" && (r.payMode === "wallet" || r.payMode === "secure") && (r.payStatus || "held") === "held" && !r.passengerConfirmed;
-  const isCurrent = (r) => ["open", "accepted", "enroute", "ontrip"].includes(r.status) || needsAction(r) || r.issueStatus === "open";
+  const isCurrent = (r) => ["unpaid", "open", "accepted", "enroute", "ontrip"].includes(r.status) || needsAction(r) || r.issueStatus === "open";
   function tripDate(r) { const d = r.when && r.when !== "now" ? new Date(r.when) : new Date(r.createdAt || Date.now()); return isNaN(d) ? new Date(r.createdAt || Date.now()) : d; }
   function shortWhen(d) { return d.toLocaleDateString("en-ZA", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" }); }
   function clock(ts) { return ts ? new Date(ts).toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" }) : ""; }
   function vehTile() { const t = h("span", { class: "veh-tile" }); t.innerHTML = MINIBUS_SVG; return t; }
   function tripEnds(r) {
-    const a = Array.isArray(r.addressLL) ? r.addressLL : Array.isArray(r.pickupLL) ? r.pickupLL : findPlace(r.pickup);
-    return [a, destLL(r)];
+    return [pickupLL(r) || findPlace(r.pickup), destLL(r)];
   }
   function staticMap(r, key) {
     const k = r.id + key;
@@ -3384,16 +3635,10 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     const dur = r.durationMin ? durText(r.durationMin) : "";
     const chip = h("span", { class: "map-chip", text: r.km + " km" + (dur ? " · " + dur : "") });
     const el = h("div", { class: "static-map", role: "img", "aria-label": "Map from " + r.pickup + " to " + r.dropoff }, chip);
-    if (!window.L || !a || !b) { el.style.height = "56px"; staticMaps[k] = { el, fit() {} }; return el; }
-    const inner = h("div", { style: "position:absolute;inset:0" }); el.prepend(inner);
-    const map = L.map(inner, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, attributionControl: true });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(map);
-    L.polyline([a, b], { color: "#1A7F52", weight: 5, opacity: 0.85 }).addTo(map);
-    L.circleMarker(a, { radius: 8, color: "#1A7F52", fillColor: "#ffffff", fillOpacity: 1, weight: 5 }).addTo(map);
-    L.circleMarker(b, { radius: 8, color: "#14202B", fillColor: "#ffffff", fillOpacity: 1, weight: 5 }).addTo(map);
-    const fit = () => { map.invalidateSize(); map.fitBounds([a, b], { padding: [36, 36], maxZoom: 14 }); };
-    staticMaps[k] = { el, fit };
-    requestAnimationFrame(fit);
+    if ((!MAPS_KEY && !window.L) || !a || !b) { el.style.height = "56px"; staticMaps[k] = { el, fit() {} }; return el; }
+    const map = makeMap(el, { interactive: false }).set({ start: a, end: b, path: tripPath(r), maxZoom: 14 });
+    staticMaps[k] = { el, fit: () => { map.resize(); map.fit(14); } };
+    requestAnimationFrame(() => staticMaps[k].fit());
     return el;
   }
   function openTrip(id) {
@@ -3447,7 +3692,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     if (r.status === "completed") wrap.append(h("p", { class: "hint", style: "margin:0;text-align:center", text: "Your receipt was also emailed to you." }));
     const original = Number(r.originalFare) || 0, change = original && original !== r.fare ? r.fare - original : 0;
     const wallet = h("span"); wallet.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M16 13.5h1.5"/></svg>';
-    const paidNote = r.status === "cancelled" ? (r.payStatus === "refunded" ? "Refunded to your wallet" : "Refund being reviewed")
+    const paidNote = r.status === "cancelled" ? (r.payStatus === "refunded" ? (r.payMode === "card" ? "Refunded to your card" : "Refunded to your wallet") : r.payStatus === "refund_due" ? "Refund on its way to your card" : "Refund being reviewed")
       : r.payStatus === "released" ? "Paid out to the driver" : r.passengerConfirmed ? "Being paid to the driver" : "Held safely by Siyahamba";
     wrap.append(h("div", { class: "td-pay td-section" }, h("h4", { text: "Payment" }),
       h("dl", null,
@@ -3455,7 +3700,8 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
         change ? h("dt", { text: "Driver's price change" }) : null, change ? h("dd", { text: (change > 0 ? "+ " : "− ") + money(Math.abs(change)) }) : null,
         h("dt", { text: "Siyahamba fee, fuel and tolls" }), h("dd", { text: "Included" }),
         h("dt", { class: "total", text: "Total" }), h("dd", { class: "total", text: money(r.fare) })),
-      h("div", { class: "paid-with" }, wallet, h("span", { text: "Siyahamba wallet" }), h("span", { text: money(r.fare) })),
+      h("div", { class: "paid-with" }, wallet, h("span", { text: r.payMode === "card" ? "Card or instant EFT (PayFast)" : "Siyahamba wallet" }), h("span", { text: money(r.payMode === "card" ? (Number(r.amountPaid) || r.fare) : r.fare) })),
+      r.payMode === "card" && (Number(r.refundDue) || Number(r.refunded)) ? h("p", { class: "hint", style: "margin:6px 0 0", text: Number(r.refundDue) ? money(r.refundDue) + " is being refunded to your card." : money(r.refunded) + " was refunded to your card." }) : null,
       h("p", { class: "hint", style: "margin:6px 0 0", text: paidNote }),
       r.status === "completed" ? h("div", { class: "td-buttons", style: "margin-top:14px" }, h("button", { type: "button", class: "btn btn-ghost", onclick: () => openReceipt(r, false) }, "Get receipt")) : null));
     return wrap;
@@ -3500,12 +3746,17 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: () => bookAgain(r, false) }, "Book again"),
       h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: () => bookAgain(r, true) }, "Book return trip")));
     const foot = h("div", { class: "trip-foot" }, h("span", null, typeTag(r), " ", h("span", { class: "fare", text: money(r.fare) })));
-    if (["open", "accepted"].includes(r.status)) {
+    if (["unpaid", "open", "accepted"].includes(r.status)) {
       const paid = r.payMode === "secure" && ["claimed", "held"].includes(r.payStatus);
       const toWallet = r.payMode === "wallet" && r.status === "open";
+      const toCard = r.payMode === "card" && r.status === "open";
       foot.append(h("button", { type: "button", class: "btn btn-danger btn-sm", onclick: (e) => confirmInline(e.currentTarget,
-        toWallet ? "Cancel this trip? " + money(r.fare) + " goes back to your wallet." : paid || r.payMode === "wallet" ? "Cancel this trip? A driver has accepted, so Siyahamba will review your refund." : "Cancel this trip?", async () => {
+        r.status === "unpaid" ? "Cancel this trip? Nothing has been paid."
+          : toWallet ? "Cancel this trip? " + money(r.fare) + " goes back to your wallet."
+          : toCard ? "Cancel this trip? Siyahamba refunds " + money(heldOf(r)) + " to your card."
+          : paid || r.payMode === "wallet" || r.payMode === "card" ? "Cancel this trip? A driver has accepted, so Siyahamba will review your refund." : "Cancel this trip?", async () => {
         if (toWallet) { const res = await store.walletTripChange(r, { status: "cancelled", payStatus: "refunded", refundedAt: Date.now() }, 0, true); if (!res.ok) throw new Error("changed"); }
+        else if (toCard) await store.update(r.id, { status: "cancelled", payStatus: "refund_due", refundDue: heldOf(r) });
         else await store.update(r.id, { status: "cancelled" });
       }) }, "Cancel trip"));
     } else {
@@ -3653,7 +3904,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     $("my-trips").replaceChildren(...(loading ? skeletons(2) : detail ? [tripDetail(detail)] : mine.length ? [
       nowTrips.length && past.length ? h("h3", { class: "sub-head", text: "Now" }) : null, ...nowTrips.map(passengerCard),
       past.length ? h("h3", { class: "sub-head", text: "Past trips" }) : null, ...past.map((r, i) => pastRow(r, i === 0))
-    ] : [empty("No trips yet", "Fill in the form and tap Request taxi. Your trip and driver details show up here.")]));
+    ].filter(Boolean) : [empty("No trips yet", "Fill in the form and tap Request taxi. Your trip and driver details show up here.")]));
 
     const allOpen = allRequests.filter((r) => r.status === "open" && r.payStatus === "held" && (!r.offerTo || r.offerTo === me));
     if (!loading) checkNewJobs(allOpen);
@@ -3669,6 +3920,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     $("my-jobs").replaceChildren(...(loading ? skeletons(1) : jobs.length ? jobs.map(jobCard) : [empty("No jobs yet", "Accept a request from the job board to start.")]));
     renderTabs(mine, jobs, allOpen.length);
     renderBooker();
+    if (payReturn && !payReturn.shown && !loading) { payReturn.shown = true; announcePayReturn(); }
     renderCredit();
     renderWallet();
     renderEarnings();
@@ -3687,7 +3939,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     // Stop following a taxi once its trip is over.
     Object.keys(trackSubs).forEach((id) => {
       const r = allRequests.find((x) => x.id === id);
-      if (r && !isActive(r)) { trackSubs[id](); delete trackSubs[id]; delete trackData[id]; if (maps[id]) { maps[id].map.remove(); delete maps[id]; } }
+      if (r && !isActive(r)) { trackSubs[id](); delete trackSubs[id]; delete trackData[id]; if (maps[id]) { allMaps.delete(maps[id].map); delete maps[id]; } }
     });
     renderTrack();
     if (admin.on) renderSOS();
@@ -3863,11 +4115,19 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
 
   // ---- Passenger payments ----
   function renderPayments() {
-    const sec = allRequests.filter((r) => r.payMode === "secure" || r.payMode === "wallet");
+    const sec = allRequests.filter((r) => r.payMode === "secure" || r.payMode === "wallet" || (r.payMode === "card" && r.status !== "unpaid"));
+    const cardRefunds = allRequests.filter((r) => r.payMode === "card" && (r.payStatus === "refund_due" || Number(r.refundDue) > 0));
     const drivers = Object.fromEntries(admin.drivers.map((d) => [d.id, d]));
     const claimed = sec.filter((r) => r.payStatus === "claimed" && r.status !== "cancelled");
     const ready = sec.filter((r) => r.payStatus === "held" && r.status === "completed" && r.passengerConfirmed && r.issueStatus !== "open");
     const problems = sec.filter((r) => r.payStatus === "disputed" || (r.status === "cancelled" && ["held", "claimed"].includes(r.payStatus)) || (r.payStatus === "held" && r.issueStatus === "open"));
+    const refundRow = (r) => {
+      const amt = Number(r.refundDue) || heldOf(r);
+      return card(r, [head(r, r.pfPaymentId ? h("span", { text: "PayFast ref " + r.pfPaymentId }) : null),
+        h("p", { class: "hint", style: "margin:0", text: (r.status === "cancelled" ? "Cancelled. " : "The group took a lower price. ") + "In PayFast, open Transactions, find this payment and refund " + money(amt) + "." }),
+        h("div", { class: "actions", style: "margin:0" }, h("button", { type: "button", class: "btn btn-primary btn-sm",
+          onclick: act(r, { refundDue: 0, refunded: (Number(r.refunded) || 0) + amt, refundedAt: Date.now(), ...(r.status === "cancelled" ? { payStatus: "refunded" } : {}) }) }, "I've refunded " + money(amt) + " in PayFast"))]);
+    };
     const waiting = sec.filter((r) => r.payStatus === "held" && r.status !== "cancelled" && r.issueStatus !== "open" && !(r.status === "completed" && r.passengerConfirmed));
     const refundToWallet = (r) => async (e) => {
       e.currentTarget.disabled = true;
@@ -3893,9 +4153,11 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       ...section("Problems and refunds", problems.map((r) => card(r, [head(r),
         h("div", { class: "notes", text: r.issueStatus === "open" ? "Issue reported by the " + (r.issueBy || "passenger") + ". See Issues below." : r.status === "cancelled" ? "The group cancelled after a driver accepted." : "" }),
         h("div", { class: "actions", style: "margin:0" },
-          r.payMode === "wallet" ? h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: refundToWallet(r) }, "Refund " + money(r.fare) + " to their wallet")
+          r.payMode === "card" ? h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: act(r, { payStatus: "refund_due", refundDue: heldOf(r) }) }, "Refund " + money(heldOf(r)) + " to their card")
+          : r.payMode === "wallet" ? h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: refundToWallet(r) }, "Refund " + money(r.fare) + " to their wallet")
             : h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: act(r, { payStatus: "refunded", refundedAt: Date.now() }) }, "I've refunded the group"),
           r.driverId ? h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: act(r, { payStatus: "released", releasedAt: Date.now() }) }, "I've paid the driver") : null)])), "No problems."),
+      ...section("Refunds to make in PayFast", cardRefunds.map(refundRow), "No card refunds to make."),
       ...section("Held, trip not finished yet", waiting.map((r) => card(r, [head(r, h("span", { text: STATUS[r.status] ? STATUS[r.status].label : r.status }))])), "Nothing held."));
   }
 
@@ -4435,11 +4697,12 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     let db;
     try {
       const V = "10.12.2", base = "https://www.gstatic.com/firebasejs/" + V + "/";
-      for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"]) await loadScript(base + f);
+      for (const f of ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"].concat(CARD_PAYMENTS ? ["firebase-functions-compat.js"] : [])) await loadScript(base + f);
       firebase.initializeApp(cfg);
       const auth = firebase.auth();
+      if (CARD_PAYMENTS) fns = firebase.app().functions(FN_REGION);
       // For local testing only: config.js can point the app at the Firebase emulators.
-      if (cfg.emulatorHost) { auth.useEmulator("http://" + cfg.emulatorHost + ":9099"); firebase.firestore().useEmulator(cfg.emulatorHost, 8181); }
+      if (cfg.emulatorHost) { auth.useEmulator("http://" + cfg.emulatorHost + ":9099"); firebase.firestore().useEmulator(cfg.emulatorHost, 8181); if (fns) fns.useEmulator(cfg.emulatorHost, 5001); }
       let user = await new Promise((res) => { const off = auth.onAuthStateChanged((u) => { off(); res(u); }); });
       if (!user) user = (await auth.signInAnonymously()).user;
       db = firebase.firestore();

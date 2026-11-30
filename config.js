@@ -38,3 +38,4 @@ window.SIYAHAMBA_TOPUP_INFO = "Bank: Capitec Business\nAccount name: Malita (Pty
 // Business info. Shown on the "About" panel for referal and support. You can leave these as "…" if you don't want to show them.
 window.SIYAHAMBA_BUSINESS = { Name: "Malita (Pty) Ltd", RegistrationNumber: "2026/660069/07", Address: "Shemula Area, Ingwavuma, KwaZulu-Natal, 3968", Email: "sbugzoh2@gmail.com", Phone: "+27 83 212 0333" };
 window.SIYAHAMBA_REFERRAL_REWARD = 50;
+window.SIYAHAMBA_CARD_PAYMENTS = true;
