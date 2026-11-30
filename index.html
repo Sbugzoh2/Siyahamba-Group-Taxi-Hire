@@ -2404,9 +2404,9 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
         const ref = store.db.collection("requests").doc();
         await ref.set(data);
         $("f-notes").value = "";
-        msg.classList.add("ok"); msg.textContent = "Taking you to PayFast to pay " + money(data.fare) + "…";
-        const ok = await startPayment(ref.id);
-        if (!ok) { msg.className = "form-msg err"; msg.textContent = "Your trip is saved, but we couldn't open PayFast. Tap Pay now on the trip in Activity."; openTripId = null; goTab("activity"); }
+        msg.classList.add("ok"); msg.textContent = "Your trip is saved. Pay " + money(data.fare) + " with PayFast to send it to drivers.";
+        openTripId = null; goTab("activity");
+        await startPayment(ref.id);
         return;
       }
       const res = await store.book(data);
@@ -2431,25 +2431,66 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   const payConfirming = {};   // trips we've just come back from PayFast for
   const heldOf = (r) => (Number(r.amountPaid) || Number(r.fare) || 0) - (Number(r.refunded) || 0);   // card money still held
   // Asks the server for a signed PayFast form and goes to PayFast. Returns false if that didn't work.
+  // The signed PayFast form is fetched ahead of time, so tapping "Pay" is an ordinary form submit.
+  // Phones (and the installed app) can block a jump to another site that happens after a wait.
+  const payForms = {};   // key -> { state: "loading" | "ready" | "error", url, fields, at, msg }
+  const PAY_FORM_TTL = 20 * 60e3;
+  function payError(e) {
+    const code = String((e && e.code) || "").replace(/^functions\//, "");
+    if (code === "unauthenticated") return "Sign in again, then pay.";
+    if (code === "failed-precondition" || code === "not-found" || code === "permission-denied") return (e.message || "This trip can't be paid now.");
+    if (code === "unavailable" || code === "deadline-exceeded") return "No connection to Siyahamba. Check your internet and try again.";
+    return "We couldn't prepare the PayFast payment. Try again in a moment.";
+  }
+  async function fetchPayForm(tripId, offerDriver) {
+    const key = tripId + (offerDriver ? "__" + offerDriver : "");
+    const cur = payForms[key];
+    if (cur && (cur.state === "loading" || (cur.state === "ready" && Date.now() - cur.at < PAY_FORM_TTL))) return cur.promise || cur;
+    const entry = payForms[key] = { state: "loading" };
+    entry.promise = (async () => {
+      try {
+        if (!fns) throw Object.assign(new Error("Card payments aren't connected."), { code: "failed-precondition" });
+        const res = await fns.httpsCallable("payfastStart")({ tripId, offerDriver: offerDriver || null });
+        const { url, fields } = res.data || {};
+        if (!/^https:\/\/(sandbox|www)\.payfast\.co\.za\//.test(url || "") || !Array.isArray(fields)) throw new Error("Unexpected payment page");
+        Object.assign(entry, { state: "ready", url, fields, at: Date.now() });
+      } catch (e) {
+        console.warn("PayFast form", e);
+        Object.assign(entry, { state: "error", msg: payError(e) });
+      }
+      render();
+      return entry;
+    })();
+    return entry.promise;
+  }
+  function payFormEl(pf, label, cls) {
+    return h("form", { method: "POST", action: pf.url, class: "pay-form", style: "margin:0",
+      // Show the message after the browser has sent the form (changing the page during "submit" can cancel it).
+      onsubmit: () => { setTimeout(() => toast(h("span", { text: "Taking you to PayFast…" })), 0); } },
+      ...pf.fields.map(([k, v]) => h("input", { type: "hidden", name: k, value: String(v) })),
+      h("button", { type: "submit", class: cls || "btn btn-primary btn-sm" }, label));
+  }
+  // Used right after booking and for a driver's higher price: try to go to PayFast straight away,
+  // and if the phone blocks that, show a "Continue to PayFast" button (a direct tap always works).
   async function startPayment(tripId, offerDriver) {
-    if (!fns) return false;
-    try {
-      const res = await fns.httpsCallable("payfastStart")({ tripId, offerDriver: offerDriver || null });
-      const { url, fields } = res.data || {};
-      if (!/^https:\/\/(sandbox|www)\.payfast\.co\.za\//.test(url || "")) throw new Error("Unexpected payment page");
-      const form = h("form", { method: "POST", action: url, style: "display:none" }, ...fields.map(([k, v]) => h("input", { type: "hidden", name: k, value: String(v) })));
-      document.body.append(form);
-      toast(h("span", { text: "Taking you to PayFast…" }));
-      form.submit();
-      return true;
-    } catch (e) {
-      console.warn(e);
-      toast(h("span", { text: (e && e.message && e.code !== "internal" ? e.message + " " : "") + "We couldn't open PayFast. Try again." }));
-      return false;
-    }
+    const pf = await fetchPayForm(tripId, offerDriver);
+    if (!pf || pf.state !== "ready") { toast(h("span", { text: (pf && pf.msg) || "We couldn't open PayFast. Try again." })); return false; }
+    const form = payFormEl(pf, "Continue to PayFast", "btn btn-primary btn-sm");
+    const t = $("toast"); t.replaceChildren(h("span", { text: "Opening PayFast…" }), form); t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 30000);
+    try { form.requestSubmit ? form.requestSubmit() : form.submit(); } catch (e) { console.warn(e); }
+    return true;
   }
   function payNowButton(r, label) {
-    return h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: async (e) => { const b = e.currentTarget; b.disabled = true; if (!(await startPayment(r.id))) b.disabled = false; } }, label || "Pay " + money(r.fare) + " now");
+    const text = label || "Pay " + money(r.fare) + " now";
+    if (!fns) return h("p", { class: "form-msg err", style: "margin:0", text: "Card payments aren't connected yet. Contact Siyahamba." });
+    let pf = payForms[r.id];
+    if (!pf || (pf.state === "ready" && Date.now() - pf.at >= PAY_FORM_TTL)) { fetchPayForm(r.id); pf = payForms[r.id]; }
+    if (pf.state === "loading") return h("button", { type: "button", class: "btn btn-primary btn-sm", disabled: true }, "Preparing payment…");
+    if (pf.state === "error") return h("div", { style: "display:flex;flex-direction:column;gap:8px;align-items:flex-start" },
+      h("p", { class: "form-msg err", style: "margin:0", text: pf.msg }),
+      h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: () => { delete payForms[r.id]; fetchPayForm(r.id); render(); } }, "Try again"));
+    return payFormEl(pf, text);
   }
   // Coming back from PayFast: ?pay=done|cancelled&trip=ID
   const payReturn = (() => {
@@ -4702,7 +4743,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       const auth = firebase.auth();
       if (CARD_PAYMENTS) fns = firebase.app().functions(FN_REGION);
       // For local testing only: config.js can point the app at the Firebase emulators.
-      if (cfg.emulatorHost) { auth.useEmulator("http://" + cfg.emulatorHost + ":9099"); firebase.firestore().useEmulator(cfg.emulatorHost, 8181); if (fns) fns.useEmulator(cfg.emulatorHost, 5001); }
+      if (cfg.emulatorHost) { auth.useEmulator("http://" + cfg.emulatorHost + ":9099"); firebase.firestore().useEmulator(cfg.emulatorHost, 8181); if (fns) fns.useEmulator(cfg.emulatorHost, 5001); window.__testStartPayment = startPayment; }
       let user = await new Promise((res) => { const off = auth.onAuthStateChanged((u) => { off(); res(u); }); });
       if (!user) user = (await auth.signInAnonymously()).user;
       db = firebase.firestore();
