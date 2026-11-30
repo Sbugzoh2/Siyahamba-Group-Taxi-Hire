@@ -1448,7 +1448,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   const PAYMENT_INFO_RAW = String(window.SIYAHAMBA_PAYMENT_INFO || "").trim();
   const CARD_PAY_URL = /^https:\/\//.test(String(window.SIYAHAMBA_CARD_PAY_URL || "")) ? String(window.SIYAHAMBA_CARD_PAY_URL) : "";
   // Card and instant EFT payments with PayFast (needs the Cloud Functions in /functions deployed). See PAYMENTS.md.
-  const CARD_PAYMENTS = window.SIYAHAMBA_CARD_PAYMENTS === true;
+  const CARD_PAYMENTS = /^(true|yes|1|on)$/i.test(String(window.SIYAHAMBA_CARD_PAYMENTS ?? "").trim());
   const FN_REGION = "europe-west1";
   let fns = null;
   const tripRef = (id) => "TR-" + String(id || "").replace(/[^a-z0-9]/gi, "").slice(0, 6).toUpperCase();
