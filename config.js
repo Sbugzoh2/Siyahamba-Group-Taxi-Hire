@@ -29,7 +29,7 @@ window.SIYAHAMBA_FIREBASE = {
 // Google Maps key (optional). It adds place search, real driving distances
 // and a route map. Leave it as "" to use the built-in places and estimates.
 // Setup steps are in README.md under "Google Maps".
-window.SIYAHAMBA_GOOGLE_MAPS_KEY = "";
+window.SIYAHAMBA_GOOGLE_MAPS_KEY = "AIzaSyDCmb_O6JGoJKJMp78kMkNdb6Get7vdfR8";
 
 
 // How drivers pay you for credit. Shown on the driver's "My credit" panel.
