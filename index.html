@@ -2148,6 +2148,16 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
   }
   // Passenger profile photo: shrunk on the phone and saved with their profile.
   let localPhoto = safeLS.get("siyahamba.myPhoto") || "";
+  // Copy the photo kept on this phone to the signed-in account. Returns true, false (couldn't) or null (nothing to do).
+  async function syncPhoto(force) {
+    if (!localPhoto || store.mode !== "db" || !isPermanent()) return null;
+    if (!force && myProfile && myProfile.photo === localPhoto) return null;
+    try {
+      await Promise.race([store.db.doc("profiles/" + store.me).set({ photo: localPhoto, updatedAt: Date.now() }, { merge: true }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 20000))]);
+      return true;
+    } catch (e) { console.warn("Photo not saved to the account yet:", e && (e.code || e.message)); return false; }
+  }
   $("p-photo").addEventListener("change", async (e) => {
     const file = e.target.files && e.target.files[0], wrap = e.target.closest(".avatar-up");
     if (!file) return;
@@ -2155,14 +2165,15 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     try {
       if (!/^image\//.test(file.type)) throw new Error("type");
       const data = await shrinkImage(file, 400, 150000);
-      if (store.mode === "db" && isPermanent()) await store.db.doc("profiles/" + store.me).set({ photo: data, updatedAt: Date.now() }, { merge: true });
-      else { localPhoto = data; safeLS.set("siyahamba.myPhoto", data); }
+      // Show it straight away and keep a copy on this phone; it's copied to the account when it can be.
+      localPhoto = data; safeLS.set("siyahamba.myPhoto", data);
       myProfile = { ...myProfile, photo: data };
       render();
-      toast(h("span", { text: trText("Profile photo saved.") }));
+      const synced = await syncPhoto(true);
+      toast(h("span", { text: synced === false ? "Photo saved on this phone. It will be added to your account the next time you open the app." : trText("Profile photo saved.") }));
     } catch (err) {
       console.warn(err);
-      toast(h("span", { text: err && err.message === "type" ? "Please choose a photo (JPG or PNG)." : "Your photo couldn't be saved. Check your connection and try again." }));
+      toast(h("span", { text: "Please choose a photo (JPG or PNG)." }));
     }
     wrap.classList.remove("busy"); e.target.value = "";
   });
@@ -5546,6 +5557,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     if (!isPermanent()) myProfile = safeLS.get("siyahamba.emergency") || {};
     else if (!myProfile.name && !myProfile.emergencyName) { try { const pr = await db.doc("profiles/" + store.me).get(); if (pr.exists) myProfile = pr.data(); } catch (e) { console.warn(e); } }
     showView();
+    if (isPermanent()) { if (myProfile.photo && !localPhoto) localPhoto = myProfile.photo; else if (localPhoto && myProfile.photo !== localPhoto) syncPhoto(); }
 
     let loaded = false;
     const timer = setTimeout(() => { if (!loaded) banner("Still connecting. Trips may be out of date until the connection comes back.", true); }, 10000);
