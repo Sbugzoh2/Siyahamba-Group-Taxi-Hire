@@ -1468,7 +1468,14 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   const TOPUP_INFO = String(window.SIYAHAMBA_TOPUP_INFO || "").trim() ||
     "Pay Siyahamba by EFT and use your reference below. Your credit is added once the payment clears.";
   const REFERRAL_REWARD = Number(window.SIYAHAMBA_REFERRAL_REWARD) > 0 ? Number(window.SIYAHAMBA_REFERRAL_REWARD) : 50;
-  const BUSINESS = Object.assign({ name: "Siyahamba", reg: "", address: "", email: "", phone: "" }, window.SIYAHAMBA_BUSINESS || {});
+  // Business details for receipts. Accepts Name/name, RegistrationNumber/reg, Address, Email, Phone in any letter case.
+  const BUSINESS = (() => {
+    const out = { name: "Siyahamba", reg: "", address: "", email: "", phone: "" }, given = window.SIYAHAMBA_BUSINESS || {};
+    const alias = { name: "name", businessname: "name", companyname: "name", reg: "reg", registration: "reg", registrationnumber: "reg", regno: "reg", companyreg: "reg",
+      address: "address", email: "email", emailaddress: "email", phone: "phone", phonenumber: "phone", cell: "phone", tel: "phone" };
+    for (const k in given) { const key = alias[String(k).toLowerCase().replace(/[^a-z]/g, "")]; if (key && given[k] != null && String(given[k]).trim()) out[key] = String(given[k]).trim(); }
+    return out;
+  })();
   const PAYMENT_INFO = PAYMENT_INFO_RAW || String(window.SIYAHAMBA_TOPUP_INFO || "").trim() || "Ask Siyahamba for the bank details.";
 
   const STATUS = {
