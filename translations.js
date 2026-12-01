@@ -1397,6 +1397,237 @@ window.SIYAHAMBA_I18N = {
       "st": "Kopa",
       "tn": "Kopa",
       "af": "Vra aan"
+    },
+    "Services": {
+      "zu": "Izinsizakalo",
+      "xh": "Iinkonzo",
+      "st": "Ditshebeletso",
+      "tn": "Ditirelo",
+      "af": "Dienste"
+    },
+    "Later": {
+      "zu": "Kamuva",
+      "xh": "Kamva",
+      "st": "Hamorao",
+      "tn": "Moragonyana",
+      "af": "Later"
+    },
+    "For you": {
+      "zu": "Okwakho",
+      "xh": "Okwakho",
+      "st": "Bakeng sa hao",
+      "tn": "Ya gago",
+      "af": "Vir jou"
+    },
+    "More": {
+      "zu": "Okunye",
+      "xh": "Ezinye",
+      "st": "Tse ding",
+      "tn": "Tse dingwe",
+      "af": "Meer"
+    },
+    "Trip": {
+      "zu": "Uhambo",
+      "xh": "Uhambo",
+      "st": "Leeto",
+      "tn": "Loeto",
+      "af": "Rit"
+    },
+    "Reserve": {
+      "zu": "Bhukha kusenesikhathi",
+      "xh": "Bhukisha kwangaphambili",
+      "st": "Buka esale pele",
+      "tn": "Buka pele ga nako",
+      "af": "Bespreek vooruit"
+    },
+    "Intercity": {
+      "zu": "Phakathi kwamadolobha",
+      "xh": "Phakathi kwezixeko",
+      "st": "Pakeng tsa metse",
+      "tn": "Magareng a ditoropo",
+      "af": "Tussen stede"
+    },
+    "Airport": {
+      "zu": "Isikhumulo sezindiza",
+      "xh": "Isikhululo seenqwelomoya",
+      "st": "Boemafofane",
+      "tn": "Boemafofane",
+      "af": "Lughawe"
+    },
+    "Go anywhere": {
+      "zu": "Hamba noma kuphi",
+      "xh": "Hamba naphi na",
+      "st": "Eya kae kapa kae",
+      "tn": "Ya gongwe le gongwe",
+      "af": "Gaan enige plek"
+    },
+    "Group trips": {
+      "zu": "Uhambo lweqembu",
+      "xh": "Uhambo lweqela",
+      "st": "Maeto a sehlopha",
+      "tn": "Maeto a setlhopha",
+      "af": "Groepritte"
+    },
+    "Upcoming": {
+      "zu": "Okuzayo",
+      "xh": "Okuzayo",
+      "st": "Tse tlang",
+      "tn": "Tse di tlang",
+      "af": "Komende"
+    },
+    "Past": {
+      "zu": "Okudlule",
+      "xh": "Okudlulileyo",
+      "st": "Tse fetileng",
+      "tn": "Tse di fetileng",
+      "af": "Vorige"
+    },
+    "You have no upcoming trips": {
+      "zu": "Awunalo uhambo oluzayo",
+      "xh": "Akunalo uhambo oluzayo",
+      "st": "Ha o na maeto a tlang",
+      "tn": "Ga o na maeto a a tlang",
+      "af": "Jy het geen komende ritte nie"
+    },
+    "Reserve your trip →": {
+      "zu": "Bhukha uhambo lwakho →",
+      "xh": "Bhukisha uhambo lwakho →",
+      "st": "Buka leeto la hao →",
+      "tn": "Buka loeto lwa gago →",
+      "af": "Bespreek jou rit →"
+    },
+    "Help": {
+      "zu": "Usizo",
+      "xh": "Uncedo",
+      "st": "Thuso",
+      "tn": "Thuso",
+      "af": "Hulp"
+    },
+    "Safety": {
+      "zu": "Ukuphepha",
+      "xh": "Ukhuseleko",
+      "st": "Polokeho",
+      "tn": "Polokesego",
+      "af": "Veiligheid"
+    },
+    "Saved places": {
+      "zu": "Izindawo ezigciniwe",
+      "xh": "Iindawo ezigciniweyo",
+      "st": "Dibaka tse bolokilweng",
+      "tn": "Mafelo a a bolokilweng",
+      "af": "Gestoorde plekke"
+    },
+    "Settings": {
+      "zu": "Izilungiselelo",
+      "xh": "Iisetingi",
+      "st": "Disetting",
+      "tn": "Disetting",
+      "af": "Instellings"
+    },
+    "Support": {
+      "zu": "Usizo",
+      "xh": "Inkxaso",
+      "st": "Tshehetso",
+      "tn": "Tshegetso",
+      "af": "Ondersteuning"
+    },
+    "Finish setting up your profile": {
+      "zu": "Qedela ukusetha iphrofayili yakho",
+      "xh": "Gqibezela ukuseta iprofayile yakho",
+      "st": "Qetella ho hlophisa profaele ya hao",
+      "tn": "Wetsa go baakanya porofaele ya gago",
+      "af": "Voltooi jou profiel"
+    },
+    "Travel safer as a group": {
+      "zu": "Hambani ngokuphepha njengeqembu",
+      "xh": "Hambani ngokukhuselekileyo njengeqela",
+      "st": "Tsamayang ka polokeho le le sehlopha",
+      "tn": "Tsamayang ka polokesego jaaka setlhopha",
+      "af": "Reis veiliger as 'n groep"
+    },
+    "Set up now": {
+      "zu": "Setha manje",
+      "xh": "Seta ngoku",
+      "st": "Hlophisa hona jwale",
+      "tn": "Baakanya jaanong",
+      "af": "Stel nou op"
+    },
+    "Emergency contact": {
+      "zu": "Umuntu wokuxhumana naye ezimweni eziphuthumayo",
+      "xh": "Umntu woqhagamshelwano kungxamiseko",
+      "st": "Motho wa tshohanyetso",
+      "tn": "Motho wa tshoganyetso",
+      "af": "Noodkontak"
+    },
+    "Sign in or create an account": {
+      "zu": "Ngena noma uvule i-akhawunti",
+      "xh": "Ngena okanye wenze iakhawunti",
+      "st": "Kena kapa o bule akhaonte",
+      "tn": "Tsena kgotsa o bule akhaonto",
+      "af": "Teken in of skep 'n rekening"
+    },
+    "Pick-up date and time": {
+      "zu": "Usuku nesikhathi sokulandwa",
+      "xh": "Umhla nexesha lokuthathwa",
+      "st": "Letsatsi le nako ya ho latwa",
+      "tn": "Letlha le nako ya go tsewa",
+      "af": "Oplaaidatum en -tyd"
+    },
+    "You already have a trip at this time:": {
+      "zu": "Usunalo kakade uhambo ngalesi sikhathi:",
+      "xh": "Sele unalo uhambo ngeli xesha:",
+      "st": "O se o na le leeto ka nako ena:",
+      "tn": "O setse o na le loeto ka nako e:",
+      "af": "Jy het reeds 'n rit op hierdie tyd:"
+    },
+    "Choose a different date or time, or cancel that trip first.": {
+      "zu": "Khetha olunye usuku noma isikhathi, noma ukhansele lolo hambo kuqala.",
+      "xh": "Khetha omnye umhla okanye ixesha, okanye urhoxise olo hambo kuqala.",
+      "st": "Kgetha letsatsi kapa nako e nngwe, kapa o hlakole leeto leo pele.",
+      "tn": "Tlhopha letlha kgotsa nako e nngwe, kgotsa o phimole loeto loo pele.",
+      "af": "Kies 'n ander datum of tyd, of kanselleer daardie rit eers."
+    },
+    "Driver": {
+      "zu": "Umshayeli",
+      "xh": "Umqhubi",
+      "st": "Mokganni",
+      "tn": "Mokgweetsi",
+      "af": "Bestuurder"
+    },
+    "away": {
+      "zu": "kude",
+      "xh": "kude",
+      "st": "hole",
+      "tn": "kgakala",
+      "af": "weg"
+    },
+    "about": {
+      "zu": "cishe",
+      "xh": "malunga",
+      "st": "hoo e ka bang",
+      "tn": "e ka nna",
+      "af": "omtrent"
+    },
+    "to go": {
+      "zu": "okusele",
+      "xh": "okuseleyo",
+      "st": "e setseng",
+      "tn": "e e setseng",
+      "af": "oor"
+    },
+    "Your driver is here": {
+      "zu": "Umshayeli wakho ufikile",
+      "xh": "Umqhubi wakho ufikile",
+      "st": "Mokganni wa hao o fihlile",
+      "tn": "Mokgweetsi wa gago o gorogile",
+      "af": "Jou bestuurder is hier"
+    },
+    "Almost there": {
+      "zu": "Cishe sesifikile",
+      "xh": "Phantse sifikile",
+      "st": "Re batla re fihla",
+      "tn": "Re batla re goroga",
+      "af": "Amper daar"
     }
   }
 };
