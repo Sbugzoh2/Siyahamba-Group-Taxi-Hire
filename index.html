@@ -515,6 +515,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
 .step + .step { margin-top: 22px; }
 .step-next { display: none; margin-top: 14px; }
 .where-box { display: flex; gap: 12px; }
+.area-field { display: none !important; }
 .where-line { display: flex; flex-direction: column; align-items: center; padding-top: 34px; }
 .where-line .dot { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--go); background: var(--surface); }
 .where-line .dot.to { border-color: var(--ink); border-radius: 3px; margin-top: auto; margin-bottom: 40px; }
@@ -833,7 +834,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
           <div class="where-box">
             <span class="where-line" aria-hidden="true"><i class="dot from"></i><i class="bar"></i><i class="dot to"></i></span>
             <div class="where-fields">
-              <div class="field combo">
+              <div class="field combo area-field">
                 <label for="f-pickup">Pick-up area</label>
                 <input id="f-pickup" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pickup-list" autocomplete="off" value="" placeholder="Town, suburb or taxi rank">
                 <ul id="pickup-list" class="suggest" role="listbox" aria-label="Pick-up suggestions" hidden></ul>
@@ -844,7 +845,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
                 <ul id="address-list" class="suggest" role="listbox" aria-label="Pick-up spot suggestions" hidden></ul>
                 <span class="hint" id="address-hint">Needed. The driver comes to this address, and the price is measured from here.</span>
               </div>
-              <div class="field combo">
+              <div class="field combo area-field">
                 <label for="f-dropoff">Destination area</label>
                 <input id="f-dropoff" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dropoff-list" autocomplete="off" value="" placeholder="Where is the group going?">
                 <ul id="dropoff-list" class="suggest" role="listbox" aria-label="Destination suggestions" hidden></ul>
@@ -2254,6 +2255,27 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     });
   }
 
+  // There are no area boxes: the area (town or suburb) comes from the street address itself.
+  // It names the trip ("Soweto → Sandton") and is used for the price when Google Maps can't place the address.
+  const AREA_OF = { address: "pickup", daddress: "dropoff" };
+  function deriveArea(key, sub) {
+    const areaKey = AREA_OF[key]; if (!areaKey) return;
+    const a = sel[key], text = (a.text || "").trim();
+    const parts = (t) => String(t || "").split(",").map((x) => x.trim()).filter(Boolean);
+    let area = { text: "", placeId: null, ll: null };
+    if (text) {
+      const tries = parts(sub).concat(parts(text).reverse(), [text]);
+      let name = null;
+      for (const t of tries) { name = placeInText(t); if (name) break; }
+      if (name) area = { text: name, placeId: null, ll: PLACES[name] || null };
+      else {
+        const p = parts(sub).length ? parts(sub) : parts(text);
+        area = { text: sub ? p[0] : p.length > 1 ? p[p.length - 1] : text, placeId: null, ll: null };
+      }
+      if (!area.ll && a.ll) area.ll = a.ll;
+    }
+    sel[areaKey] = area; $("f-" + areaKey).value = area.text;
+  }
   function setupCombo(key) {
     const input = $("f-" + key), list = $(key + "-list");
     let items = [], active = -1, token = newToken(), timer = null, seq = 0;
@@ -2273,6 +2295,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     function choose(it) {
       input.value = it.label;
       sel[key] = { text: it.label, placeId: it.placeId || null, ll: it.ll || null };
+      deriveArea(key, it.sub);
       token = newToken();
       close();
       placesChanged();
@@ -2280,6 +2303,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     input.addEventListener("input", () => {
       const v = input.value;
       sel[key] = { text: v.trim(), ll: findPlace(v) };
+      deriveArea(key);
       items = localMatches(v); active = -1; draw();
       // Measure straight away for a known place; for anything typed freely,
       // wait until the person picks a suggestion or leaves the field.
@@ -2289,7 +2313,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
         const my = ++seq;
         timer = setTimeout(async () => {
           try {
-            const g = await googleSuggest(v.trim(), token, key === "address" ? sel.pickup.ll : key === "daddress" ? sel.dropoff.ll : null);
+            const g = await googleSuggest(v.trim(), token, (key === "daddress" && (sel.address.ll || sel.pickup.ll)) || safeLS.get("siyahamba.lastPos") || null);
             if (my !== seq || input.value !== v) return;
             const seen = new Set(items.map((x) => x.label.toLowerCase()));
             items = items.slice(0, 4).concat(g.filter((x) => !seen.has(x.label.toLowerCase())));
@@ -2327,7 +2351,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
   // What to ask Google for a typed spot: add the pick-up area only when the spot doesn't name a place itself.
   function spotQuery(spot, area) {
     const named = placeInText(spot);
-    if (named) return spot + ", South Africa";
+    if (named || !area || String(area).trim().toLowerCase() === String(spot).trim().toLowerCase() || String(spot).toLowerCase().includes(String(area).toLowerCase())) return spot + ", South Africa";
     return spot + ", " + String(area || "").replace(/\s*\(.*\)$/, "") + ", South Africa";
   }
   // A typed spot that sits far from the chosen pick-up area is probably a mistake.
@@ -2341,7 +2365,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     return km > 10 ? { label, km: Math.round(km) } : null;
   }
   function isCrossBorder() {
-    return [sel.pickup, sel.dropoff].some((p) => p && p.text && (PROVINCE[p.text] === "Cross-border" || CROSS_BORDER_WORDS.test(p.text)));
+    return [sel.pickup, sel.dropoff, sel.address, sel.daddress].some((p) => p && p.text && (PROVINCE[p.text] === "Cross-border" || CROSS_BORDER_WORDS.test(p.text)));
   }
   function waypoint(p) {
     if (p.placeId) return { placeId: p.placeId };
@@ -2401,7 +2425,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     const addrHint = (el, a, p, pt, areaBox, word) => {
       const mm = spotMismatch(a, p);
       el.classList.toggle("warn-text", !!mm);
-      el.textContent = mm ? "This address looks like it's in " + mm.label + ", about " + mm.km + " km from " + p.text + ". Check the " + areaBox + " box."
+      el.textContent = mm ? "Check this address: it looks like it's in " + mm.label + "."
         : !a.text ? "Needed. The price is measured " + word + " this address."
         : pt.exact ? "The distance and price are measured " + word + " this address."
         : pt.suburb ? "The price is measured " + word + " " + pt.suburb + ". With Google Maps turned on, it's measured " + word + " the exact street address."
@@ -2794,9 +2818,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
   }
   function whereMissing() {
     const miss = [];
-    if (!$("f-pickup").value.trim()) miss.push(["f-pickup", "the pick-up area"]);
     if (!$("f-address").value.trim()) miss.push(["f-address", "the pick-up street address"]);
-    if (!$("f-dropoff").value.trim()) miss.push(["f-dropoff", "the destination"]);
     if (!$("f-daddress").value.trim()) miss.push(["f-daddress", "the destination street address"]);
     return miss;
   }
@@ -2908,8 +2930,6 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     const clash = checkClash();
     if (clash) { msg.classList.add("err"); msg.textContent = clashText(clash); setStep("confirm"); return; }
     const problems = [];
-    if (!f.pickup) problems.push("pick-up place");
-    if (!f.dropoff) problems.push("destination");
     if (!f.address) problems.push("the pick-up street address");
     if (!f.dropAddress) problems.push("the destination street address");
     if (!f.km) problems.push("distance");
