@@ -94,9 +94,20 @@ exports.payfastStart = onCall({ region: REGION, secrets: [PASSPHRASE] }, async (
 });
 
 // ---------- PayFast confirms a payment ----------
+// PayFast's ITN signature covers every field it posts, INCLUDING empty ones (unlike the payment form).
+function itnParamString(pairs) {
+  return pairs.filter(([k]) => k !== "signature").map(([k, v]) => k + "=" + pfEncode(v)).join("&");
+}
+function itnSignatureOk(pairs, passphrase, given) {
+  const base = itnParamString(pairs);
+  const withPass = crypto.createHash("md5").update(base + (passphrase ? "&passphrase=" + pfEncode(passphrase) : "")).digest("hex");
+  if (withPass === given) return true;
+  // Older form of the check (empty fields left out), kept so nothing that used to pass now fails.
+  return signature(pairs, passphrase) === given;
+}
 async function confirmWithPayfast(pairs) {
   const url = VALIDATE_URL.value() || payfastHost() + "/eng/query/validate";
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: paramString(pairs) });
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: itnParamString(pairs) });
   return (await res.text()).trim() === "VALID";
 }
 
@@ -105,11 +116,13 @@ exports.payfastNotify = onRequest({ region: REGION, secrets: [PASSPHRASE] }, asy
   // Keep PayFast's field order: the signature depends on it.
   const pairs = [...new URLSearchParams(req.rawBody ? req.rawBody.toString("utf8") : "").entries()];
   const data = Object.fromEntries(pairs);
-  res.status(200).send("OK");   // PayFast only needs to know we received it.
+  // Record the payment first, then answer PayFast: Google may pause work done after the answer.
+  // A non-200 answer makes PayFast try again later.
+  const reply = (code, text) => { if (!res.headersSent) res.status(code).send(text); };
   try {
-    if (data.merchant_id !== MERCHANT_ID.value()) { logger.warn("ITN for another merchant", data.merchant_id); return; }
-    if (signature(pairs, PASSPHRASE.value()) !== data.signature) { logger.warn("ITN with a bad signature", data.m_payment_id); return; }
-    if (!(await confirmWithPayfast(pairs))) { logger.warn("PayFast did not confirm the ITN", data.m_payment_id); return; }
+    if (data.merchant_id !== MERCHANT_ID.value()) { logger.warn("ITN for another merchant", data.merchant_id); reply(200, "OK"); return; }
+    if (!itnSignatureOk(pairs, PASSPHRASE.value(), data.signature)) { logger.warn("ITN with a bad signature", data.m_payment_id, Object.keys(data).join(",")); reply(400, "Bad signature"); return; }
+    if (!(await confirmWithPayfast(pairs))) { logger.warn("PayFast did not confirm the ITN", data.m_payment_id); reply(400, "Not confirmed"); return; }
     const payRef = db.doc("payments/" + String(data.m_payment_id || "").replace(/\//g, ""));
     await db.runTransaction(async (tx) => {
       const pay = await tx.get(payRef);
@@ -148,10 +161,13 @@ exports.payfastNotify = onRequest({ region: REGION, secrets: [PASSPHRASE] }, asy
       }
       tx.set(payRef, { ...record, status: "complete" }, { merge: true });
     });
+    logger.info("ITN processed", data.m_payment_id, data.payment_status);
+    reply(200, "OK");
   } catch (e) {
     logger.error("ITN failed", e);
+    reply(500, "Try again");
   }
 });
 
 // For tests.
-exports._test = { pfEncode, paramString, signature };
+exports._test = { pfEncode, paramString, signature, itnParamString, itnSignatureOk };

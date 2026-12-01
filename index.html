@@ -4165,6 +4165,19 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   function renderPayments() {
     const sec = allRequests.filter((r) => r.payMode === "secure" || r.payMode === "wallet" || (r.payMode === "card" && r.status !== "unpaid"));
     const cardRefunds = allRequests.filter((r) => r.payMode === "card" && (r.payStatus === "refund_due" || Number(r.refundDue) > 0));
+    // Card trips not yet confirmed by PayFast. If PayFast shows the money arrived, the owner can release the trip.
+    const cardUnpaid = allRequests.filter((r) => r.payMode === "card" && r.status === "unpaid").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 15);
+    const unpaidRow = (r) => {
+      const refIn = keep(h("input", { type: "text", inputmode: "numeric", maxlength: "20", placeholder: "PayFast payment ID (optional)", "aria-label": "PayFast payment ID" }), "pfref-" + r.id);
+      return card(r, [head(r, h("span", { text: "Booked " + ago(r.createdAt || Date.now()) })),
+        h("p", { class: "hint", style: "margin:0", text: "Waiting for PayFast to confirm. If PayFast's Transactions list shows " + money(r.fare) + " paid for " + tripRef(r.id) + ", send it to drivers here." }),
+        h("div", { class: "actions", style: "margin:0;flex-wrap:wrap" }, refIn,
+          h("button", { type: "button", class: "btn btn-go btn-sm", onclick: (e) => confirmInline(e.currentTarget, "Only do this if PayFast shows " + money(r.fare) + " received for " + tripRef(r.id) + ". Send it to drivers?", async () => {
+            const now = Date.now();
+            await store.update(r.id, { status: "open", payStatus: "held", amountPaid: r.fare, paidAt: now, heldAt: now, pfPaymentId: refIn.value.trim() || "checked by owner", paidBy: "owner" });
+            clearDraft("pfref-" + r.id);
+          }) }, "PayFast shows it paid: send to drivers"))]);
+    };
     const drivers = Object.fromEntries(admin.drivers.map((d) => [d.id, d]));
     const claimed = sec.filter((r) => r.payStatus === "claimed" && r.status !== "cancelled");
     const ready = sec.filter((r) => r.payStatus === "held" && r.status === "completed" && r.passengerConfirmed && r.issueStatus !== "open");
@@ -4206,6 +4219,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
             : h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: act(r, { payStatus: "refunded", refundedAt: Date.now() }) }, "I've refunded the group"),
           r.driverId ? h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: act(r, { payStatus: "released", releasedAt: Date.now() }) }, "I've paid the driver") : null)])), "No problems."),
       ...section("Refunds to make in PayFast", cardRefunds.map(refundRow), "No card refunds to make."),
+      ...(cardUnpaid.length ? section("Card trips waiting for PayFast", cardUnpaid.map(unpaidRow), "") : []),
       ...section("Held, trip not finished yet", waiting.map((r) => card(r, [head(r, h("span", { text: STATUS[r.status] ? STATUS[r.status].label : r.status }))])), "Nothing held."));
   }
 
