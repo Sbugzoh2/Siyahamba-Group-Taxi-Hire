@@ -489,7 +489,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   body.tabbed .view-head h1 { font-size: 1.35rem; }
   body.tabbed .view-head .lede { display: none; }
 }
-.now-strip { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--road); color: #F3F5F7; border: 0; border-radius: 14px; padding: 14px 16px; margin: 0 0 16px; font: inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(10, 16, 22, 0.15); }
+.now-strip { z-index: 2; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--road); color: #F3F5F7; border: 0; border-radius: 14px; padding: 14px 16px; margin: 0 0 16px; font: inherit; cursor: pointer; box-shadow: 0 6px 18px rgba(10, 16, 22, 0.15); }
 .now-strip .ns-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; box-shadow: 0 0 0 4px rgba(242, 183, 5, 0.25); }
 .now-strip .ns-text { min-width: 0; display: flex; flex-direction: column; }
 .now-strip b { color: var(--accent); font-size: 0.95rem; }
@@ -507,6 +507,84 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
 .menu-row select { font: inherit; font-weight: 500; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
 .menu-row.danger { color: #C0392B; }
 .menu-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+/* ---------- App look: map behind, sheet in front ---------- */
+.btn-block { width: 100%; padding: 15px 18px; border-radius: 14px; font-size: 1.02rem; }
+.sheet-handle { display: none; }
+.steps { display: none; }
+.step-title { font-family: var(--f-display); font-size: 1.35rem; margin: 0 0 14px; }
+.step + .step { margin-top: 22px; }
+.step-next { display: none; margin-top: 14px; }
+.where-box { display: flex; gap: 12px; }
+.where-line { display: flex; flex-direction: column; align-items: center; padding-top: 34px; }
+.where-line .dot { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--go); background: var(--surface); }
+.where-line .dot.to { border-color: var(--ink); border-radius: 3px; margin-top: auto; margin-bottom: 40px; }
+.where-line .bar { flex: 1; width: 2px; background: var(--line); margin: 4px 0; }
+.where-fields { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.pax-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.pax-row label { font-weight: 700; }
+.stepper { display: flex; align-items: center; gap: 6px; }
+.stepper input { width: 64px; text-align: center; font-weight: 700; }
+.step-btn { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+.ride-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.ride-opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 14px; border: 2px solid transparent; background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; }
+.ride-opt[aria-checked="true"] { border-color: var(--ink); background: var(--surface); box-shadow: 0 4px 14px rgba(10, 16, 22, 0.1); }
+.ride-opt:disabled { opacity: 0.5; cursor: not-allowed; }
+.ride-opt .veh-tile { width: 58px; height: 46px; border-radius: 10px; background: var(--surface); }
+.ride-opt .veh-tile svg { width: 50px; height: 34px; }
+.ride-opt .ro-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ride-opt .ro-main b { font-size: 1rem; }
+.ride-opt .ro-main span { font-size: 0.82rem; color: var(--muted); }
+.ride-opt .ro-price { font-family: var(--f-mono); font-weight: 700; white-space: nowrap; }
+.ride-opt .ro-tag { display: inline-block; margin-left: 6px; font-size: 0.7rem; font-weight: 800; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 1px 7px; vertical-align: 2px; }
+.quote-more summary { cursor: pointer; font-size: 0.88rem; margin-top: 10px; color: #C9D2DA; }
+.home-map { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 16px; }
+.home-map .form-map { height: 260px; }
+.back-to-app { display: none; }
+.online-card .switch { font-size: 1.05rem; }
+
+body.tabbed .vehicle-select { display: none; }
+body.tabbed .step-next { display: block; }
+body.tabbed .sheet .step { display: none; }
+body.tabbed #req-form[data-step="where"] .step[data-step="where"],
+body.tabbed #req-form[data-step="ride"] .step[data-step="ride"],
+body.tabbed #req-form[data-step="confirm"] .step[data-step="confirm"] { display: block; }
+body.tabbed .step + .step { margin-top: 0; }
+body.tabbed .steps { display: flex; gap: 6px; list-style: none; margin: 0 0 14px; padding: 0; }
+body.tabbed .steps li { flex: 1; }
+body.tabbed .steps button { width: 100%; border: 0; border-top: 4px solid var(--line); background: none; padding: 6px 0 0; font: inherit; font-size: 0.78rem; font-weight: 700; color: var(--muted); text-align: left; cursor: pointer; }
+body.tabbed #req-form[data-step="where"] [data-go-step="where"],
+body.tabbed #req-form[data-step="ride"] [data-go-step="where"], body.tabbed #req-form[data-step="ride"] [data-go-step="ride"],
+body.tabbed #req-form[data-step="confirm"] .steps button { border-top-color: var(--accent); color: var(--ink); }
+body.tabbed #route-panel { display: none !important; }
+body.tabbed .home-map[hidden] { display: block !important; }
+/* Home: the map fills the screen; the booking sheet / job board scrolls up over it */
+body.tabbed[data-tab="home"] .home-map.tab-on { position: fixed; inset: 0; margin: 0; border: 0; border-radius: 0; z-index: 0; }
+body.tabbed[data-tab="home"] .home-map.tab-on .form-map { height: 100%; }
+body.tabbed[data-tab="home"] main { position: relative; }
+body.tabbed[data-tab="home"] .view-head { display: none; }
+body.tabbed[data-tab="home"] .now-strip, body.tabbed[data-tab="home"] .online-card, body.tabbed[data-tab="home"] .sheet { position: relative; z-index: 2; }
+body.tabbed[data-tab="home"] #view-passenger .grid { margin-top: 30vh; }
+body.tabbed[data-tab="home"] #view-driver .grid { margin-top: 0; }
+body.tabbed[data-tab="home"] #view-driver #board-panel { margin-top: 26vh; }
+body.tabbed .sheet { border-radius: 24px 24px 18px 18px; box-shadow: 0 -8px 30px rgba(10, 16, 22, 0.18); padding-top: 10px; }
+body.tabbed .sheet .sheet-handle { display: block; width: 44px; height: 5px; border-radius: 99px; background: var(--line); margin: 0 auto 12px; }
+body.tabbed .online-card { box-shadow: 0 8px 24px rgba(10, 16, 22, 0.18); border-radius: 18px; }
+@media (min-width: 861px) {
+  body.tabbed[data-tab="home"] #view-passenger .grid { grid-template-columns: minmax(0, 440px); max-width: none; margin: 8px 0 0; }
+  body.tabbed[data-tab="home"] #view-passenger .grid > .stack { display: none; }
+  body.tabbed[data-tab="home"] #view-driver .grid { grid-template-columns: minmax(0, 440px); max-width: none; margin: 0; }
+  body.tabbed[data-tab="home"] #view-driver #board-panel { margin-top: 20px; }
+  body.tabbed .sheet { border-radius: 18px; }
+  body.tabbed .sheet .sheet-handle { display: none; }
+}
+/* In the apps, the phone screen belongs to the map: no website header */
+@media (max-width: 760px) {
+  body.app-mode .topbar { display: none; }
+  body.app-mode main { padding-top: max(14px, env(safe-area-inset-top, 0px)); }
+}
+body.app-mode .roles, body.app-mode .web-only { display: none !important; }
+body.app-driver .back-to-app { display: inline-block; margin: 0 0 10px; font-weight: 700; text-decoration: none; color: var(--ink); }
+
 .payout-dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; font-size: 0.92rem; }
 .payout-dl dd { margin: 0; text-align: right; font-family: var(--f-mono); }
 .payout-dl .total { font-weight: 800; border-top: 1px solid var(--line); padding-top: 8px; }
@@ -621,46 +699,65 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     </div>
     <button type="button" class="now-strip" id="p-now" data-tab="home" hidden></button>
 
+    <div class="map-wrap home-map" id="map-wrap" data-tab="home" hidden><div class="form-map" id="form-map" role="img" aria-label="Map of your trip"></div></div>
+
     <div class="grid">
-      <form class="panel" id="req-form" data-tab="home" novalidate>
-        <div class="seg" role="group" aria-label="Trip type">
+      <form class="panel sheet" id="req-form" data-tab="home" data-step="where" novalidate>
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="seg" role="group" aria-label="Trip type" hidden>
           <button type="button" id="t-short" aria-pressed="true"><strong>Short trip</strong><span>In town or nearby, up to 60 km</span></button>
           <button type="button" id="t-long" aria-pressed="false"><strong>Long trip</strong><span>Between cities and provinces</span></button>
         </div>
+        <ol class="steps" aria-label="Booking steps">
+          <li><button type="button" data-go-step="where">Where to</button></li>
+          <li><button type="button" data-go-step="ride">Ride</button></li>
+          <li><button type="button" data-go-step="confirm">Confirm</button></li>
+        </ol>
 
-        <div class="fields">
-          <div class="field combo">
-            <label for="f-pickup">Pick-up</label>
-            <input id="f-pickup" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pickup-list" autocomplete="off" value="Soweto" placeholder="Town, suburb, rank or address">
-            <ul id="pickup-list" class="suggest" role="listbox" aria-label="Pick-up suggestions" hidden></ul>
+        <div class="step" data-step="where">
+          <h2 class="step-title">Where to?</h2>
+          <div class="where-box">
+            <span class="where-line" aria-hidden="true"><i class="dot from"></i><i class="bar"></i><i class="dot to"></i></span>
+            <div class="where-fields">
+              <div class="field combo">
+                <label for="f-pickup">Pick-up area</label>
+                <input id="f-pickup" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pickup-list" autocomplete="off" value="" placeholder="Town, suburb or taxi rank">
+                <ul id="pickup-list" class="suggest" role="listbox" aria-label="Pick-up suggestions" hidden></ul>
+              </div>
+              <div class="field combo">
+                <label for="f-address">Pick-up street address</label>
+                <input id="f-address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-list" autocomplete="off" placeholder="Street address, landmark or taxi rank" value="">
+                <ul id="address-list" class="suggest" role="listbox" aria-label="Pick-up spot suggestions" hidden></ul>
+                <span class="hint" id="address-hint">Needed. The driver comes to this address, and the price is measured from here.</span>
+              </div>
+              <div class="field combo">
+                <label for="f-dropoff">Destination area</label>
+                <input id="f-dropoff" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dropoff-list" autocomplete="off" value="" placeholder="Where is the group going?">
+                <ul id="dropoff-list" class="suggest" role="listbox" aria-label="Destination suggestions" hidden></ul>
+              </div>
+              <div class="field combo">
+                <label for="f-daddress">Destination street address</label>
+                <input id="f-daddress" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="daddress-list" autocomplete="off" placeholder="Street address, venue or landmark" value="">
+                <ul id="daddress-list" class="suggest" role="listbox" aria-label="Destination address suggestions" hidden></ul>
+                <span class="hint" id="daddress-hint">Needed. The driver drops you here, and the price is measured to here.</span>
+              </div>
+            </div>
           </div>
-          <div class="field combo">
-            <label for="f-dropoff">Destination</label>
-            <input id="f-dropoff" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="dropoff-list" autocomplete="off" value="Sandton" placeholder="Town, suburb, rank or address">
-            <ul id="dropoff-list" class="suggest" role="listbox" aria-label="Destination suggestions" hidden></ul>
-          </div>
-          <div class="field full combo">
-            <label for="f-address">Pick-up street address</label>
-            <input id="f-address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-list" autocomplete="off" placeholder="Street address, landmark or taxi rank" value="">
-            <ul id="address-list" class="suggest" role="listbox" aria-label="Pick-up spot suggestions" hidden></ul>
-            <span class="hint" id="address-hint">Needed. The driver comes to this address, and the price is measured from here.</span>
-          </div>
-          <div class="field full combo">
-            <label for="f-daddress">Destination street address</label>
-            <input id="f-daddress" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="daddress-list" autocomplete="off" placeholder="Street address, venue or landmark" value="">
-            <ul id="daddress-list" class="suggest" role="listbox" aria-label="Destination address suggestions" hidden></ul>
-            <span class="hint" id="daddress-hint">Needed. The driver drops you here, and the price is measured to here.</span>
-          </div>
-          <div class="field">
-            <label for="f-km">Distance (km)</label>
-            <input id="f-km" type="number" inputmode="numeric" min="1" max="2500" value="">
-            <span class="hint" id="km-hint">Worked out from the places you chose. You can change it.</span>
-          </div>
-          <div class="field">
+          <button type="button" class="btn btn-primary btn-block step-next" data-next-step="ride">Choose a ride</button>
+        </div>
+
+        <div class="step" data-step="ride">
+          <h2 class="step-title">Choose a ride</h2>
+          <div class="pax-row">
             <label for="f-pax">People in the group</label>
-            <input id="f-pax" type="number" inputmode="numeric" min="2" max="240" value="12">
+            <div class="stepper">
+              <button type="button" class="step-btn" data-pax="-1" aria-label="One person fewer">−</button>
+              <input id="f-pax" type="number" inputmode="numeric" min="2" max="240" value="12">
+              <button type="button" class="step-btn" data-pax="1" aria-label="One person more">+</button>
+            </div>
           </div>
-          <div class="field">
+          <div class="ride-options" id="ride-options" role="radiogroup" aria-label="Vehicle"></div>
+          <div class="field vehicle-select">
             <label for="f-vehicle">Vehicle</label>
             <select id="f-vehicle">
               <option value="auto">Best fit for my group</option>
@@ -670,6 +767,40 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
               <option value="midibus">Midibus, 35 seats</option>
               <option value="coach">Bus, 60 seats</option>
             </select>
+          </div>
+          <div class="quote" aria-live="polite">
+            <div>
+              <div class="label">Final amount for the group</div>
+              <div class="quote-total" id="q-total">R 0</div>
+              <div class="quote-per" id="q-per"></div>
+            </div>
+            <details class="quote-more"><summary>Price breakdown</summary><dl class="quote-rows" id="q-rows"></dl></details>
+            <div class="quote-warn" id="q-warn" hidden></div>
+            <div class="wx" id="q-weather" hidden></div>
+            <div class="quote-note" id="q-note"></div>
+          </div>
+          <div class="field km-field">
+            <label for="f-km">Distance (km)</label>
+            <input id="f-km" type="number" inputmode="numeric" min="1" max="2500" value="">
+            <span class="hint" id="km-hint">Worked out from the places you chose. You can change it.</span>
+          </div>
+          <p class="route-info" id="route-info"></p>
+          <button type="button" class="btn btn-primary btn-block step-next" data-next-step="confirm">Continue</button>
+        </div>
+
+        <div class="step" data-step="confirm">
+          <h2 class="step-title">Confirm your trip</h2>
+          <div class="fields">
+          <div class="field">
+            <label for="f-when">When</label>
+            <select id="f-when">
+              <option value="now">As soon as possible</option>
+              <option value="later">Schedule for later</option>
+            </select>
+          </div>
+          <div class="field" id="when-wrap" hidden>
+            <label for="f-datetime">Date and time</label>
+            <input id="f-datetime" type="datetime-local">
           </div>
           <div class="field">
             <label for="f-purpose">Reason for trip</label>
@@ -684,17 +815,6 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
               <option>Going home for the holidays</option>
               <option>Other</option>
             </select>
-          </div>
-          <div class="field">
-            <label for="f-when">When</label>
-            <select id="f-when">
-              <option value="now">As soon as possible</option>
-              <option value="later">Schedule for later</option>
-            </select>
-          </div>
-          <div class="field" id="when-wrap" hidden>
-            <label for="f-datetime">Date and time</label>
-            <input id="f-datetime" type="datetime-local">
           </div>
           <div class="field">
             <label for="f-luggage">Luggage</label>
@@ -715,7 +835,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
           </div>
 
           <div class="booker" id="p-booker"></div>
-          <div class="field">
+          <div class="field full">
             <label for="f-pay">Payment</label>
             <select id="f-pay">
               <option value="wallet">From my Siyahamba wallet</option>
@@ -726,34 +846,20 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
             <label for="f-notes">Notes for the driver</label>
             <textarea id="f-notes" placeholder="e.g. Pensioners in the group, a wheelchair, or extra stops on the way"></textarea>
           </div>
-        </div>
-
-        <div class="actions">
-          <button type="submit" class="btn btn-primary" id="submit-btn">Request taxi</button>
-          <span class="form-msg" id="form-msg" role="status" aria-live="polite"></span>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary btn-block" id="submit-btn">Request taxi</button>
+            <span class="form-msg" id="form-msg" role="status" aria-live="polite"></span>
+          </div>
         </div>
       </form>
 
       <div class="stack">
-        <div class="quote" aria-live="polite" data-tab="home">
-          <div>
-            <div class="label">Final amount for the group</div>
-            <div class="quote-total" id="q-total">R 0</div>
-            <div class="quote-per" id="q-per"></div>
-          </div>
-          <dl class="quote-rows" id="q-rows"></dl>
-          <div class="quote-warn" id="q-warn" hidden></div>
-          <div class="wx" id="q-weather" hidden></div>
-          <div class="quote-note" id="q-note"></div>
-        </div>
-
-        <div class="panel" id="route-panel" data-tab="home" hidden>
+        <div class="panel" id="route-panel"        <div class="panel" id="route-panel" data-tab="home-web" hidden>
           <div class="panel-head">
             <h2>Route</h2>
             <div class="route-links"><a id="route-link" href="https://www.google.com/maps" target="_blank" rel="noopener">Open in Google Maps</a></div>
           </div>
-          <div class="map-wrap" id="map-wrap" hidden><div class="form-map" id="form-map" role="img" aria-label="Route map from pick-up to destination"></div></div>
-          <p class="route-info" id="route-info"></p>
         </div>
 
         <div class="panel" id="wallet-panel" data-tab="wallet">
@@ -811,7 +917,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
             <button type="button" class="menu-row" data-act="auth"><span>Sign-in and account</span><span class="chev" aria-hidden="true">›</span></button>
             <label class="menu-row"><span>Language</span><select class="acct-lang" aria-label="Language"></select></label>
             <label class="menu-row"><span>Appearance</span><select class="acct-theme" aria-label="Appearance"><option value="auto">Automatic (light by day)</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-            <a class="menu-row" href="#driver"><span>Switch to driver mode</span><span class="chev" aria-hidden="true">›</span></a>
+            <a class="menu-row web-only" href="#driver"><span>Switch to driver mode</span><span class="chev" aria-hidden="true">›</span></a>
             <a class="menu-row" href="privacy.html"><span>Privacy policy</span><span class="chev" aria-hidden="true">›</span></a>
             <button type="button" class="menu-row danger" data-act="delete"><span>Delete my account</span><span class="chev" aria-hidden="true">›</span></button>
           </div>
@@ -835,16 +941,18 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       <p class="lede">Accept a group request, keep the passengers updated, and get paid the quoted price. Short trips are local hires. Long trips are intercity, often booked days ahead.</p>
     </div>
 
+    <div class="map-wrap home-map" id="d-map-wrap" data-tab="home"><div class="form-map" id="d-map" role="img" aria-label="Map of jobs near you"></div></div>
     <button type="button" class="now-strip" id="d-now" data-tab="home" hidden></button>
     <div class="grid">
       <div class="stack">
-        <div class="panel" id="avail-panel" data-tab="home">
+        <div class="panel online-card" id="avail-panel" data-tab="home">
           <div class="panel-head"><h2>Availability</h2></div>
           <label class="switch" for="d-online"><input type="checkbox" id="d-online" role="switch"> <span id="online-text">I'm available for jobs</span></label>
           <p class="hint" id="online-note" style="margin:10px 0 0"></p>
           <label class="check" for="d-sound" style="margin-top:10px;font-weight:600"><input type="checkbox" id="d-sound"> Sound and vibration for new jobs</label>
         </div>
-        <div class="panel" data-tab="home">
+        <div class="panel sheet" id="board-panel" data-tab="home">
+          <div class="sheet-handle" aria-hidden="true"></div>
           <div class="panel-head">
             <h2>Job board</h2>
             <div class="filters" role="group" aria-label="Filter jobs">
@@ -1050,7 +1158,8 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
             <button type="button" class="menu-row" data-act="auth"><span>Sign-in and account</span><span class="chev" aria-hidden="true">›</span></button>
             <label class="menu-row"><span>Language</span><select class="acct-lang" aria-label="Language"></select></label>
             <label class="menu-row"><span>Appearance</span><select class="acct-theme" aria-label="Appearance"><option value="auto">Automatic (light by day)</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-            <a class="menu-row" href="#passenger"><span>Switch to passenger mode</span><span class="chev" aria-hidden="true">›</span></a>
+            <a class="menu-row web-only" href="#passenger"><span>Switch to passenger mode</span><span class="chev" aria-hidden="true">›</span></a>
+            <a class="menu-row" href="#admin" id="d-owner-row" hidden><span>Owner dashboard</span><span class="chev" aria-hidden="true">›</span></a>
             <a class="menu-row" href="privacy.html"><span>Privacy policy</span><span class="chev" aria-hidden="true">›</span></a>
             <button type="button" class="menu-row danger" data-act="delete"><span>Delete my account</span><span class="chev" aria-hidden="true">›</span></button>
           </div>
@@ -1077,6 +1186,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
 
   <!-- OWNER -->
   <section id="view-admin" hidden>
+    <a class="back-to-app" href="#driver">‹ Back to the driver app</a>
     <div class="view-head">
       <h1>Owner dashboard</h1>
       <p class="lede">Your 10% fees, weekly driver payouts and payments. Only owners can open this page.</p>
@@ -1725,6 +1835,19 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   let myTopups = [];
   const admin = { on: false, drivers: [], topups: [] };
 
+  /* ---------- Two apps from one website ---------- */
+  // The Play Store apps open this page with ?app=passenger or ?app=driver; each is then locked to one mode.
+  // (Kept per tab session: both apps share the same website storage.)
+  const APP_MODE = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get("app");
+      if (q === "passenger" || q === "driver") { sessionStorage.setItem("siyahamba.app", q); return q; }
+      const kept = sessionStorage.getItem("siyahamba.app");
+      return kept === "passenger" || kept === "driver" ? kept : "";
+    } catch (e) { return ""; }
+  })();
+  if (APP_MODE) document.body.classList.add("app-mode", "app-" + APP_MODE);
+
   /* ---------- Bottom tabs ---------- */
   const TAB_ICONS = {
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
@@ -1782,6 +1905,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     curTab[tabRole] = t;
     applyTab();
     window.scrollTo(0, 0);
+    if (t === "home") setTimeout(() => { homeMaps(); if (formMap) formMap.resize(); if (dMap) dMap.resize(); }, 60);
   }
   window.addEventListener("popstate", (e) => {
     const trip = (e.state && e.state.trip) || null;
@@ -1830,8 +1954,17 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   });
   document.querySelectorAll('.menu-row[data-act="delete"]').forEach((b) => b.addEventListener("click", () => $("foot-delete").click()));
 
+  async function checkOwnerRow() {
+    const row = $("d-owner-row"); if (!row) return;
+    let isOwner = false;
+    if (store.mode === "db" && isPermanent()) { try { isOwner = (await store.db.doc("admins/" + store.me).get()).exists; } catch (e) { /* not an owner */ } }
+    row.hidden = !isOwner;
+  }
+
   /* ---------- Routing ---------- */
   function showView() {
+    if (APP_MODE === "passenger" && /^#(driver|admin)$/.test(location.hash)) { history.replaceState(history.state, "", location.pathname + location.search + "#passenger"); }
+    if (APP_MODE === "driver" && !/^#(driver|admin|track-)/.test(location.hash)) { history.replaceState(history.state, "", location.pathname + location.search + "#driver"); }
     const r = location.hash === "#driver" ? "driver" : location.hash === "#admin" ? "admin" : /^#track-/.test(location.hash) ? "track" : "passenger";
     const role = r === "passenger" || r === "driver" ? r : null;
     if (role !== tabRole) {
@@ -1885,8 +2018,8 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
 
   /* ---------- Places: search, distance and map ---------- */
   const sel = {
-    pickup: { text: "Soweto", ll: PLACES["Soweto"] },
-    dropoff: { text: "Sandton", ll: PLACES["Sandton"] },
+    pickup: { text: "", ll: null },
+    dropoff: { text: "", ll: null },
     address: { text: "", placeId: null, ll: null },
     daddress: { text: "", placeId: null, ll: null }
   };
@@ -2233,14 +2366,23 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     wxTimer = setTimeout(() => fillWeather(el, exactTo || f.dropAddressLL || f.dropoffLL || findPlace(f.dropoff), f.when, f.dropoff), 400);
   }
 
+  // "Request Quantum · R 930" once there's a price; "Request taxi" before that. Translated like everything else.
+  let requestDetail = null;
+  function setRequestLabel(detail) {
+    if (detail !== undefined) requestDetail = detail;
+    const b = $("submit-btn"); if (b.disabled) return;
+    const text = requestDetail ? trText("Request") + " " + requestDetail : trText("Request taxi");
+    if (b.textContent !== text) b.textContent = text;
+  }
   function refreshQuote() {
     const km = Math.round(Number($("f-km").value) || 0);
     if (tripType === "short" && km > SHORT_MAX_KM) { autoLong = true; setType("long", true); return; }
-    if (autoLong && tripType === "long" && km && km <= SHORT_MAX_KM) { autoLong = false; setType("short", true); return; }
+    if (tripType === "long" && km && km <= SHORT_MAX_KM) { autoLong = false; setType("short", true); return; }
     const f = readForm();
     const rows = $("q-rows"); rows.replaceChildren();
     const warn = $("q-warn");
     if (!f.km || f.pax < 1) {
+      setRequestLabel(null); renderRideOptions(f);
       $("q-total").textContent = "—";
       $("q-per").textContent = "Choose where you're going and how many people.";
       $("q-note").textContent = "";
@@ -2249,6 +2391,8 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     }
     const small = vehicleTooSmall(f);
     updateQuoteWeather(f, route.source === "google" ? route.to : null);
+    renderRideOptions(f);
+    setRequestLabel(small || !f.km ? null : VEHICLES[pickVehicle(f.pax, f.vehicle).key].short + " · " + money(quote(f).total));
     if (small) {
       $("q-total").textContent = "—";
       $("q-per").textContent = "Choose a bigger vehicle";
@@ -2273,6 +2417,69 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     if (f.crossBorder) w = (f.type === "short" ? "Cross-border trips are long trips. " : "") + "Everyone needs a valid passport, and the driver needs a cross-border permit.";
     warn.textContent = w; warn.hidden = !w;
     $("q-note").textContent = "This is the final amount. It includes the driver, fuel, " + (f.type === "long" ? (f.roundTrip ? "the drive back with the group, " : "") + "toll allowance, " : "") + (f.luggage === "trailer" ? "the trailer, " : "") + "and Siyahamba's fee." + (f.roundTrip ? " The driver pays for their own accommodation." : "") + " Nothing more to pay.";
+  }
+
+  /* ---------- Booking steps: Where to → Choose a ride → Confirm ---------- */
+  function setStep(step, focus) {
+    const f = $("req-form");
+    f.dataset.step = step;
+    if (document.body.classList.contains("tabbed")) {
+      f.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (focus) setTimeout(() => { const el = f.querySelector('.step[data-step="' + step + '"] input, .step[data-step="' + step + '"] select'); if (el) el.focus({ preventScroll: true }); }, 250);
+    }
+  }
+  function whereMissing() {
+    const miss = [];
+    if (!$("f-pickup").value.trim()) miss.push(["f-pickup", "the pick-up area"]);
+    if (!$("f-address").value.trim()) miss.push(["f-address", "the pick-up street address"]);
+    if (!$("f-dropoff").value.trim()) miss.push(["f-dropoff", "the destination"]);
+    if (!$("f-daddress").value.trim()) miss.push(["f-daddress", "the destination street address"]);
+    return miss;
+  }
+  function stepMsg(step, text) {
+    let m = document.querySelector('.step[data-step="' + step + '"] .step-msg');
+    if (!m) { m = h("p", { class: "form-msg err step-msg", role: "status" }); document.querySelector('.step[data-step="' + step + '"] .step-next').before(m); }
+    m.textContent = text || ""; m.hidden = !text;
+  }
+  document.querySelectorAll("[data-next-step]").forEach((b) => b.addEventListener("click", () => {
+    const next = b.dataset.nextStep;
+    if (next === "ride") {
+      const miss = whereMissing();
+      if (miss.length) { stepMsg("where", "Please add " + miss.map((m) => m[1]).join(", ") + "."); $(miss[0][0]).focus(); return; }
+      stepMsg("where", "");
+    }
+    if (next === "confirm") {
+      const f = readForm(), small = vehicleTooSmall(f);
+      if (!f.km) { stepMsg("ride", "We need the distance to work out the price. Type it in km."); $("f-km").focus(); return; }
+      if (small) { stepMsg("ride", smallText(small, f.pax)); return; }
+      stepMsg("ride", "");
+    }
+    setStep(next, true);
+  }));
+  document.querySelectorAll("[data-go-step]").forEach((b) => b.addEventListener("click", () => {
+    const order = ["where", "ride", "confirm"], to = b.dataset.goStep, at = $("req-form").dataset.step;
+    if (order.indexOf(to) <= order.indexOf(at)) setStep(to);
+    else document.querySelector('.step[data-step="' + at + '"] .step-next')?.click();
+  }));
+  document.querySelectorAll("[data-pax]").forEach((b) => b.addEventListener("click", () => {
+    const el = $("f-pax"), v = Math.max(2, Math.min(240, (Math.round(Number(el.value)) || 2) + Number(b.dataset.pax)));
+    el.value = v; el.dispatchEvent(new Event("input", { bubbles: true }));
+  }));
+  // Vehicle cards with the price for this group (the hidden select stays the source of truth).
+  function renderRideOptions(f) {
+    const box = $("ride-options");
+    if (!f.km || !(f.pax > 0)) { box.replaceChildren(h("p", { class: "hint", style: "margin:0", text: "Add where you're going to see the prices." })); return; }
+    const best = pickVehicle(f.pax, "auto").key, chosen = f.vehicle === "auto" ? best : f.vehicle;
+    box.replaceChildren(...["seven", "quantum", "sprinter", "midibus", "coach"].map((key) => {
+      const v = VEHICLES[key], small = vehicleTooSmall({ ...f, vehicle: key }), q = small ? null : quote({ ...f, vehicle: key });
+      const tile = vehTile();
+      const btn = h("button", { type: "button", class: "ride-opt", role: "radio", "aria-checked": key === chosen ? "true" : "false", disabled: !!small, "data-vehicle": key,
+        onclick: () => { $("f-vehicle").value = key; $("f-vehicle").dispatchEvent(new Event("input", { bubbles: true })); } },
+        tile, h("span", { class: "ro-main" }, h("b", null, v.short, key === best ? h("span", { class: "ro-tag", text: "Best fit" }) : null),
+          h("span", { text: small ? "Too small for " + f.pax + " people" : (q.count > 1 ? q.count + " × " : "") + "up to " + v.seats + " passengers" })),
+        h("span", { class: "ro-price", text: q ? money(q.total) : "—" }));
+      return btn;
+    }));
   }
 
   /* ---------- My details (Profile tab) ---------- */
@@ -2332,7 +2539,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     const msg = $("form-msg"); msg.className = "form-msg";
     const f = readForm();
     const small = vehicleTooSmall(f);
-    if (small) { msg.classList.add("err"); msg.textContent = smallText(small, f.pax); return; }
+    if (small) { msg.classList.add("err"); msg.textContent = smallText(small, f.pax); setStep("ride"); stepMsg("ride", msg.textContent); return; }
     const problems = [];
     if (!f.pickup) problems.push("pick-up place");
     if (!f.dropoff) problems.push("destination");
@@ -2341,7 +2548,12 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     if (!f.km) problems.push("distance");
     if (f.pax < 2) problems.push("group size (at least 2)");
     if (f.when !== "now" && !f.when) problems.push("date and time");
-    if (problems.length) { msg.classList.add("err"); msg.textContent = "Please add: " + problems.join(", ") + "."; return; }
+    if (problems.length) {
+      msg.classList.add("err"); msg.textContent = "Please add: " + problems.join(", ") + ".";
+      if (!f.pickup || !f.dropoff || !f.address || !f.dropAddress) { setStep("where"); stepMsg("where", msg.textContent); }
+      else if (!f.km || f.pax < 2) { setStep("ride"); stepMsg("ride", msg.textContent); }
+      return;
+    }
     const missDetails = detailsMissing();
     if (missDetails.length) {
       msg.classList.add("err"); msg.textContent = "Add " + missDetails.map((m) => m[1]).join(", ") + " in your profile, then tap Request taxi.";
@@ -2387,12 +2599,13 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       }
       msg.classList.add("ok"); msg.textContent = money(data.fare) + " paid from your wallet. Request sent: drivers can see it now.";
       $("f-notes").value = "";
+      setStep("where");
       openTripId = null;
       goTab("activity"); toast(h("span", { text: msg.textContent }));
     } catch (err) {
       msg.classList.add("err");
       msg.textContent = err && err.code === "quota_exceeded" ? "The request list is full. Ask the app owner to clear old trips." : "Your request didn't send. Check your connection and try again.";
-    } finally { btn.disabled = !store.canWrite; btn.textContent = "Request taxi"; }
+    } finally { btn.disabled = !store.canWrite; btn.textContent = ""; setRequestLabel(); refreshQuote(); }
   });
 
   /* ---------- Card payments (PayFast) ---------- */
@@ -2645,7 +2858,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   }
   // makeMap(el, { interactive }) -> { set({ start, end, path, taxi }), fit(), rebuild(), restyle() }
   function makeMap(el, opts) {
-    const state = { start: null, end: null, path: [], taxi: null };
+    const state = { start: null, end: null, path: [], taxi: null, pins: [] };
     let backend = null, canvas = null, token = 0;
     const m = {
       set(patch) { Object.assign(state, patch); if (backend) backend.draw(); return m; },
@@ -2669,7 +2882,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     m.rebuild();
     return m;
   }
-  function boundsPoints(state) { return [state.start, state.end, state.taxi, ...(state.path || [])].filter((x) => Array.isArray(x)); }
+  function boundsPoints(state) { return [state.start, state.end, state.taxi, ...(state.path || []), ...(state.pins || [])].filter((x) => Array.isArray(x)); }
   function googleBackend(canvas, state, opts) {
     const g = google.maps, interactive = !!(opts && opts.interactive);
     const map = new g.Map(canvas, { center: { lat: -26.2, lng: 28.05 }, zoom: 11, disableDefaultUI: true, zoomControl: interactive, fullscreenControl: interactive,
@@ -2679,10 +2892,12 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     const dot = (color) => ({ path: g.SymbolPath.CIRCLE, scale: 7, fillColor: "#ffffff", fillOpacity: 1, strokeColor: color, strokeWeight: 4 });
     const taxiIcon = { url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="#F2B705" stroke="#1B2631" stroke-width="3"/><g transform="translate(8 8) scale(0.85)">' + TAXI_SVG.replace(/<\/?svg[^>]*>/g, "") + "</g></svg>"),
       scaledSize: new g.Size(36, 36), anchor: new g.Point(18, 18) };
-    let start = null, end = null, line = null, taxi = null;
+    let start = null, end = null, line = null, taxi = null, pins = [];
     return {
       kind: "google",
       draw() {
+        pins.forEach((m) => m.setMap(null));
+        pins = (state.pins || []).map((ll) => new g.Marker({ map, position: pos(ll), icon: dot("#F2B705"), title: "Job pick-up", zIndex: 1 }));
         if (state.start) { start = start || new g.Marker({ map, icon: dot("#1A7F52"), title: "Pick-up", zIndex: 2 }); start.setPosition(pos(state.start)); } else if (start) { start.setMap(null); start = null; }
         if (state.end) { end = end || new g.Marker({ map, icon: dot("#14202B"), title: "Destination", zIndex: 2 }); end.setPosition(pos(state.end)); } else if (end) { end.setMap(null); end = null; }
         if (state.path && state.path.length > 1) { line = line || new g.Polyline({ map, strokeColor: "#1A7F52", strokeOpacity: 0.9, strokeWeight: 5 }); line.setPath(state.path.map(pos)); } else if (line) { line.setMap(null); line = null; }
@@ -2703,10 +2918,12 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     const interactive = !!(opts && opts.interactive);
     const map = L.map(canvas, { zoomControl: interactive, attributionControl: true, scrollWheelZoom: false, dragging: interactive, doubleClickZoom: interactive, boxZoom: false, keyboard: interactive, touchZoom: interactive }).setView([-26.2, 28.05], 11);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
-    let start = null, end = null, line = null, taxi = null;
+    let start = null, end = null, line = null, taxi = null, pins = [];
     return {
       kind: "leaflet",
       draw() {
+        pins.forEach((m) => m.remove());
+        pins = (state.pins || []).map((ll) => L.circleMarker(ll, { radius: 7, color: "#B88700", fillColor: "#F2B705", fillOpacity: 1, weight: 3 }).bindTooltip("Job pick-up").addTo(map));
         if (state.path && state.path.length > 1) { if (!line) line = L.polyline(state.path, { color: "#1A7F52", weight: 5, opacity: 0.85 }).addTo(map); else line.setLatLngs(state.path); }
         if (state.start) { if (!start) start = L.circleMarker(state.start, { radius: 8, color: "#1A7F52", fillColor: "#ffffff", fillOpacity: 1, weight: 4 }).bindTooltip("Pick-up").addTo(map); else start.setLatLng(state.start); }
         if (state.end) { if (!end) end = L.circleMarker(state.end, { radius: 8, color: "#14202B", fillColor: "#ffffff", fillOpacity: 1, weight: 4 }).bindTooltip("Destination").addTo(map); else end.setLatLng(state.end); }
@@ -2718,6 +2935,22 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       },
       resize() { map.invalidateSize(); }
     };
+  }
+
+  /* ---------- Home maps ---------- */
+  let dMap = null, dMapFitted = false;
+  function homeMaps() {
+    if (tabRole === "passenger" && !formMap && (MAPS_KEY || window.L) && document.body.classList.contains("tabbed")) {
+      formMap = makeMap($("form-map"), { interactive: true });
+      const ll = sel.pickup && sel.pickup.ll || safeLS.get("siyahamba.lastPos");
+      if (ll) formMap.set({ start: ll }); formMap.fit(12);
+    }
+    if (tabRole === "driver" && (MAPS_KEY || window.L)) {
+      if (!dMap) dMap = makeMap($("d-map"), { interactive: true });
+      const jobs = allRequests.filter((r) => r.status === "open" && r.payStatus === "held").map((r) => pickupLL(r) || findPlace(r.pickup)).filter(Boolean);
+      dMap.set({ taxi: avail.pos || null, pins: jobs });
+      if (!dMapFitted && (avail.pos || jobs.length)) { dMap.fit(13); dMapFitted = true; }
+    }
   }
 
   /* ---------- Live map ---------- */
@@ -2978,6 +3211,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     $("lang-select").value = lang; $("wel-lang").value = lang;
     document.querySelectorAll(".acct-lang").forEach((x) => { x.value = lang; });
     translateTree(document.body);
+    if (typeof setRequestLabel === "function") setRequestLabel();
   }
   [$("lang-select"), $("wel-lang"), ...document.querySelectorAll(".acct-lang")].forEach((sel) => {
     sel.replaceChildren(...Object.entries(I18N.langs).map(([k, v]) => h("option", { value: k, text: v })));
@@ -3003,11 +3237,12 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     if (role) location.hash = "#" + role;
   }
   function maybeWelcome() {
+    if (APP_MODE === "driver") return;
     if (safeLS.get("siyahamba.welcomed") || /^#(track-|admin)/.test(location.hash)) return;
     const d = $("welcome"); showWelcomeStep(0);
     if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
   }
-  $("wel-next").addEventListener("click", () => showWelcomeStep(Math.min(3, welStep + 1)));
+  $("wel-next").addEventListener("click", () => { if (APP_MODE && welStep === 2) { closeWelcome(APP_MODE); return; } showWelcomeStep(Math.min(3, welStep + 1)); });
   $("wel-skip").addEventListener("click", () => closeWelcome());
   $("welcome").addEventListener("cancel", () => safeLS.set("siyahamba.welcomed", true));
   document.querySelectorAll("#welcome [data-role]").forEach((b) => b.addEventListener("click", () => closeWelcome(b.dataset.role)));
@@ -3598,6 +3833,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     const msg = $("form-msg"); msg.className = "form-msg ok";
     msg.textContent = reverse ? "Return trip filled in. Check the date and time, then tap Request taxi." : "Details copied from your earlier trip. Check the date and time, then tap Request taxi.";
     goTab("home");
+    setStep("confirm");
     $("req-form").scrollIntoView({ behavior: "smooth", block: "start" });
     setTimeout(() => $("f-datetime").focus(), 400);
   }
@@ -4020,6 +4256,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     $("job-count").textContent = jobs.length;
     $("my-jobs").replaceChildren(...(loading ? skeletons(1) : jobs.length ? jobs.map(jobCard) : [empty("No jobs yet", "Accept a request from the job board to start.")]));
     renderTabs(mine, jobs, allOpen.length);
+    homeMaps();
     renderBooker();
     if (payReturn && !payReturn.shown && !loading) { payReturn.shown = true; announcePayReturn(); }
     renderCredit();
@@ -4867,6 +5104,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       db.collection("payoutBonuses").where("driverId", "==", store.me).onSnapshot((snap) => { bonusesAll = mine(bonusesAll, snap.docs.map((d) => ({ id: d.id, ...d.data() }))); render(); }, (e) => console.warn(e));
     }
     await adminGate("db");
+    checkOwnerRow();
     if (!isPermanent()) myProfile = safeLS.get("siyahamba.emergency") || {};
     else if (!myProfile.name && !myProfile.emergencyName) { try { const pr = await db.doc("profiles/" + store.me).get(); if (pr.exists) myProfile = pr.data(); } catch (e) { console.warn(e); } }
     showView();

@@ -1313,6 +1313,90 @@ window.SIYAHAMBA_I18N = {
       "st": "Maeto a beke ena",
       "tn": "Maeto a beke eno",
       "af": "Ritte hierdie week"
+    },
+    "Pick-up area": {
+      "zu": "Indawo yokulandwa",
+      "xh": "Indawo yokuthathwa",
+      "st": "Sebaka sa ho nkuwa",
+      "tn": "Lefelo la go tsewa",
+      "af": "Optel-area"
+    },
+    "Destination area": {
+      "zu": "Indawo oya kuyo",
+      "xh": "Indawo oya kuyo",
+      "st": "Sebaka seo o yang ho sona",
+      "tn": "Lefelo le o yang go lone",
+      "af": "Bestemming"
+    },
+    "Where to?": {
+      "zu": "Uyaphi?",
+      "xh": "Uya phi?",
+      "st": "O ya kae?",
+      "tn": "O ya kae?",
+      "af": "Waarheen?"
+    },
+    "Where to": {
+      "zu": "Uyaphi",
+      "xh": "Uya phi",
+      "st": "O ya kae",
+      "tn": "O ya kae",
+      "af": "Waarheen"
+    },
+    "Choose a ride": {
+      "zu": "Khetha imoto",
+      "xh": "Khetha isithuthi",
+      "st": "Kgetha koloi",
+      "tn": "Tlhopha koloi",
+      "af": "Kies 'n rit"
+    },
+    "Ride": {
+      "zu": "Imoto",
+      "xh": "Isithuthi",
+      "st": "Koloi",
+      "tn": "Koloi",
+      "af": "Rit"
+    },
+    "Confirm": {
+      "zu": "Qinisekisa",
+      "xh": "Qinisekisa",
+      "st": "Netefatsa",
+      "tn": "Netefatsa",
+      "af": "Bevestig"
+    },
+    "Confirm your trip": {
+      "zu": "Qinisekisa uhambo lwakho",
+      "xh": "Qinisekisa uhambo lwakho",
+      "st": "Netefatsa leeto la hao",
+      "tn": "Netefatsa loeto lwa gago",
+      "af": "Bevestig jou rit"
+    },
+    "Continue": {
+      "zu": "Qhubeka",
+      "xh": "Qhubeka",
+      "st": "Tswela pele",
+      "tn": "Tswelela",
+      "af": "Gaan voort"
+    },
+    "Price breakdown": {
+      "zu": "Ukwahlukaniswa kwentengo",
+      "xh": "Ukwahlulwa kwexabiso",
+      "st": "Karohano ya theko",
+      "tn": "Karoganyo ya tlhwatlhwa",
+      "af": "Prysuiteensetting"
+    },
+    "Best fit": {
+      "zu": "Ilungele kakhulu",
+      "xh": "Ilungele kakhulu",
+      "st": "E loketseng",
+      "tn": "E e siameng",
+      "af": "Beste keuse"
+    },
+    "Request": {
+      "zu": "Cela",
+      "xh": "Cela",
+      "st": "Kopa",
+      "tn": "Kopa",
+      "af": "Vra aan"
     }
   }
 };
