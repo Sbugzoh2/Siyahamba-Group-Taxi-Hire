@@ -507,6 +507,13 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
 .menu-row select { font: inherit; font-weight: 500; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
 .menu-row.danger { color: #C0392B; }
 .menu-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.payout-dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; font-size: 0.92rem; }
+.payout-dl dd { margin: 0; text-align: right; font-family: var(--f-mono); }
+.payout-dl .total { font-weight: 800; border-top: 1px solid var(--line); padding-top: 8px; }
+.payout-table { min-width: 760px; }
+.payout-table td.bank-cell { font-size: 0.82rem; color: var(--muted); max-width: 220px; }
+.refund-bank { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.refund-bank input, .refund-bank select { width: 100%; }
 .details-form { display: flex; flex-direction: column; gap: 12px; padding: 14px 0 18px; border-top: 1px solid var(--line); }
 .details-form h3 { margin: 0; font-size: 1.05rem; }
 .details-form.flash { animation: flash 1.2s ease-out; }
@@ -869,24 +876,13 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
 
         <div class="panel" id="credit-panel" data-tab="wallet">
           <div class="panel-head">
-            <h2>My credit</h2>
-            <span class="count">10% fee per job</span>
+            <h2>My payouts</h2>
+            <span class="count">Paid every Tuesday</span>
           </div>
-          <div class="credit-row">
-            <div>
-              <div class="label">Balance</div>
-              <div class="credit-num" id="credit-bal">R 0</div>
-            </div>
-            <button type="button" class="btn btn-ghost btn-sm" id="demo-topup" hidden>Add R500 test credit</button>
-          </div>
-          <p class="hint" id="credit-note" style="margin:10px 0 0"></p>
-          <p class="split" id="held-line" style="margin:8px 0 0" hidden></p>
-          <div class="topup-box" id="topup-box">
-            <div class="label">How to top up</div>
-            <p id="topup-info"></p>
-            <div>Your reference: <span class="ref" id="topup-ref">—</span></div>
-          </div>
-          <div class="mini-list" id="topup-list"></div>
+          <p class="hint" style="margin:0 0 12px">Trips you complete from Sunday to Saturday are paid into your bank account on the Tuesday after. Siyahamba's 10% and the card payment fee come off first. You never pay anything upfront.</p>
+          <div class="earn-tiles" id="payout-tiles"></div>
+          <div class="list" id="payout-weeks"></div>
+          <p class="hint" id="payout-bank" style="margin:12px 0 0"></p>
         </div>
 
         <form class="panel" id="driver-form" data-tab="profile" novalidate>
@@ -895,7 +891,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
             <button type="button" class="linkbtn" id="edit-profile" hidden>Edit</button>
           </div>
           <div class="secure-card" id="driver-signin-card" hidden style="margin-bottom:14px">
-            <p><b id="driver-signin-title">Create your driver account</b><span id="driver-signin-text">Sign in with Google or email first. Your profile, approval and credit then stay with you, even on a new phone.</span></p>
+            <p><b id="driver-signin-title">Create your driver account</b><span id="driver-signin-text">Sign in with Google or email first. Your profile, approval and payouts then stay with you, even on a new phone.</span></p>
             <button type="button" class="btn btn-primary btn-sm" id="driver-signin-btn">Sign in</button>
           </div>
           <div class="vet incomplete" id="vet-status"><b>Complete your profile</b>Add your details and documents, then send them for review.</div>
@@ -1083,7 +1079,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   <section id="view-admin" hidden>
     <div class="view-head">
       <h1>Owner dashboard</h1>
-      <p class="lede">Your 10% fees, driver credit and top-ups. Only owners can open this page.</p>
+      <p class="lede">Your 10% fees, weekly driver payouts and payments. Only owners can open this page.</p>
     </div>
     <div class="panel" id="admin-gate">
       <p id="admin-msg" style="margin:0 0 12px">Sign in with the Google account you use for Siyahamba.</p>
@@ -1102,6 +1098,11 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
         <div class="list" id="admin-sos-list"></div>
       </div>
       <div class="stats" id="admin-stats"></div>
+      <div class="panel" style="margin-bottom:20px">
+        <div class="panel-head"><h2>Driver payouts</h2><span class="count" id="admin-payout-count">0</span></div>
+        <p class="hint" style="margin:0 0 12px">Trips completed from Sunday to Saturday are paid on the Tuesday after. Each payout is the trip fares less Siyahamba's 10% and PayFast's card fees. Pay each driver from your bank, then tick them off here.</p>
+        <div class="list" id="admin-payouts"></div>
+      </div>
       <div class="panel" style="margin-bottom:20px">
         <div class="panel-head"><h2>Business</h2></div>
         <h3 style="font-size:0.9rem;margin:0 0 6px">Siyahamba fees per week, last 12 weeks</h3>
@@ -1135,50 +1136,21 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
         <div class="panel-head"><h2>Issues</h2><span class="count" id="admin-issues-count">0</span></div>
         <div class="list" id="admin-issues"></div>
       </div>
-      <div class="panel" style="margin-bottom:20px">
+      <div class="panel" style="margin-bottom:20px" id="admin-claims-panel">
         <div class="panel-head"><h2>Wallet top-ups to confirm</h2><span class="count" id="admin-claims-count">0</span></div>
         <div class="list" id="admin-claims"></div>
       </div>
       <div class="panel" style="margin-bottom:20px">
-        <div class="panel-head"><h2>Passenger payments</h2></div>
+        <div class="panel-head"><h2>Payments that need attention</h2></div>
         <div class="list" id="admin-payments"></div>
-      </div>
-      <div class="panel" style="margin-bottom:20px">
-        <div class="panel-head"><h2>Add credit for a driver</h2></div>
-        <form class="admin-form" id="admin-topup" novalidate>
-          <div class="field">
-            <label for="a-driver">Driver</label>
-            <select id="a-driver"></select>
-          </div>
-          <div class="field">
-            <label for="a-amount">Amount (R)</label>
-            <input id="a-amount" type="number" inputmode="numeric" min="1" max="100000" placeholder="500">
-          </div>
-          <div class="field">
-            <label for="a-ref">Payment reference</label>
-            <input id="a-ref" placeholder="e.g. EFT 25 Nov, FNB">
-          </div>
-          <button type="submit" class="btn btn-primary">Add credit</button>
-        </form>
-        <p class="form-msg" id="admin-topup-msg" role="status" aria-live="polite" style="margin:10px 0 0"></p>
       </div>
       <div class="panel" style="margin-bottom:20px">
         <div class="panel-head"><h2>Drivers</h2><span class="count" id="admin-driver-count">0</span></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Driver</th><th>Status</th><th>Reference</th><th>Vehicle</th><th>Rating</th><th style="text-align:right">Credit</th><th style="text-align:right">Fees paid</th></tr></thead>
+            <thead><tr><th>Driver</th><th>Status</th><th>Reference</th><th>Vehicle</th><th>Rating</th><th style="text-align:right">Owed now</th><th style="text-align:right">Siyahamba fees</th></tr></thead>
             <tbody id="admin-drivers"></tbody>
           </table>
-        </div>
-      </div>
-      <div class="grid">
-        <div class="panel">
-          <div class="panel-head"><h2>Cancelled after a driver accepted</h2></div>
-          <div class="list" id="admin-refunds"></div>
-        </div>
-        <div class="panel">
-          <div class="panel-head"><h2>Recent top-ups</h2></div>
-          <div class="mini-list" id="admin-topups" style="margin-top:0"></div>
         </div>
       </div>
       <div class="actions"><button type="button" class="btn btn-ghost btn-sm" id="admin-signout">Sign out of owner account</button></div>
@@ -1247,7 +1219,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     <div class="auth-head">
       <div>
         <h2 id="auth-title">Sign in to Siyahamba</h2>
-        <p class="hint" id="auth-reason" style="margin:6px 0 0">Your account works on any phone. Your trips, driver profile and credit stay with you.</p>
+        <p class="hint" id="auth-reason" style="margin:6px 0 0">Your account works on any phone. Your trips, driver profile and payouts stay with you.</p>
       </div>
       <button type="button" class="linkbtn" id="auth-close" aria-label="Close">Close</button>
     </div>
@@ -1505,6 +1477,8 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   }
   const zar = new Intl.NumberFormat("en-ZA", { style: "currency", currency: "ZAR", maximumFractionDigits: 0 });
   const money = (n) => zar.format(Math.round(n));
+  // Payouts and fees show cents, because drivers are paid these exact amounts.
+  const money2 = (n) => "R " + (Number(n) || 0).toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const round10 = (n) => Math.round(n / 10) * 10;
   const safeLS = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
@@ -1655,7 +1629,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       this.items = this.items.map((r) => (r.id === id ? { ...r, ...patch } : r));
       this.saveLocal();
     },
-    // Accept a job: pay the 10% fee from credit and take the job, in one step.
+    // Accept a paid job. Siyahamba's 10% is recorded on the trip and comes out of the weekly payout.
     async claim(id, patch) {
       const now = Date.now();
       if (this.mode === "db") {
@@ -1665,40 +1639,27 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
           if (!rs.exists || rs.data().status !== "open") return "taken";
           if (!ds.exists) return "no_account";
           if (ds.data().vetting !== "approved") return "not_approved";
-          const fee = feeFor(rs.data().fare), credit = Number(ds.data().credit) || 0;
-          if (credit < fee) return "no_credit";
-          tx.update(reqRef, { ...patch, commission: fee, updatedAt: now });
-          tx.update(drvRef, { credit: credit - fee, lastJob: id, updatedAt: now });
+          tx.update(reqRef, { ...patch, commission: feeFor(rs.data().fare), updatedAt: now });
           return "ok";
         });
       }
       const r = this.items.find((x) => x.id === id);
       if (!r || r.status !== "open") return "taken";
-      const acc = this.localAccount(), fee = feeFor(r.fare);
-      if (acc.credit < fee) return "no_credit";
-      this.saveLocalAccount({ ...acc, credit: acc.credit - fee });
-      await this.update(id, { ...patch, commission: fee });
+      await this.update(id, { ...patch, commission: feeFor(r.fare) });
       return "ok";
     },
-    // Give a job back: reopen it and return the fee to credit.
+    // Give a job back: it goes back on the job board for other drivers.
     async giveBack(id) {
-      const now = Date.now();
       const reset = { status: "open", driverId: null, driverName: null, driverPhone: null, driverVehicle: null, driverReg: null, commission: null };
       if (this.mode === "db") {
-        const db = this.db, reqRef = db.doc("requests/" + id), drvRef = db.doc("drivers/" + this.me);
+        const db = this.db, reqRef = db.doc("requests/" + id);
         return db.runTransaction(async (tx) => {
-          const rs = await tx.get(reqRef), ds = await tx.get(drvRef);
+          const rs = await tx.get(reqRef);
           if (!rs.exists || rs.data().status !== "accepted" || rs.data().driverId !== this.me) return "changed";
-          const refund = Number(rs.data().commission) || 0;
-          tx.update(reqRef, { ...reset, updatedAt: now });
-          if (ds.exists) tx.update(drvRef, { credit: (Number(ds.data().credit) || 0) + refund, lastJob: id, updatedAt: now });
+          tx.update(reqRef, { ...reset, updatedAt: Date.now() });
           return "ok";
         });
       }
-      const r = this.items.find((x) => x.id === id);
-      if (!r) return "changed";
-      const acc = this.localAccount();
-      this.saveLocalAccount({ ...acc, credit: acc.credit + (Number(r.commission) || 0) });
       await this.update(id, reset);
       return "ok";
     },
@@ -1775,7 +1736,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   };
   const TABS = {
     passenger: [["home", "Home", "home"], ["activity", "Activity", "activity"], ["wallet", "Wallet", "wallet"], ["account", "Profile", "account"]],
-    driver: [["home", "Home", "home"], ["jobs", "Jobs", "jobs"], ["earnings", "Earnings", "earnings"], ["wallet", "Wallet", "wallet"], ["profile", "Profile", "account"]]
+    driver: [["home", "Home", "home"], ["jobs", "Jobs", "jobs"], ["earnings", "Earnings", "earnings"], ["wallet", "Payouts", "wallet"], ["profile", "Profile", "account"]]
   };
   const tabsOff = !!safeLS.get("siyahamba.allTabs");
   try { history.scrollRestoration = "manual"; } catch (e) { /* older browsers */ }   // shows every panel at once (used by the automated tests)
@@ -2487,6 +2448,39 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 30000);
     try { form.requestSubmit ? form.requestSubmit() : form.submit(); } catch (e) { console.warn(e); }
     return true;
+  }
+  // Card trips: taking a driver's price (or going back to the original) goes through the server,
+  // which refunds any difference automatically.
+  async function choosePrice(r, driverId) {
+    try {
+      const res = await fns.httpsCallable("tripChoosePrice")({ tripId: r.id, driverId });
+      const d = res.data || {};
+      if (d.needPayment) { await startPayment(r.id, driverId); return { ok: true }; }
+      if (d.refunded > 0) toast(h("span", { text: money(d.refunded) + " refunded to you through PayFast." }));
+      return { ok: true };
+    } catch (e) { console.warn(e); toast(h("span", { text: payError(e) })); return { ok: false }; }
+  }
+  // Instant EFT payments are refunded to a bank account: the passenger types it in once.
+  function refundBankForm(r) {
+    const due = Number(r.refundDue) || 0, msg = h("span", { class: "form-msg" });
+    const holder = keep(h("input", { autocomplete: "name", placeholder: "Account holder's name", "aria-label": "Account holder's name" }), "rb-h-" + r.id);
+    const bank = keep(h("select", { "aria-label": "Bank" }, h("option", { value: "", text: "Choose your bank" }), ...(r.refundBankNames || []).map((b) => h("option", { value: b.value, text: b.label }))), "rb-b-" + r.id);
+    const branch = keep(h("input", { inputmode: "numeric", maxlength: "6", placeholder: "Branch code", "aria-label": "Branch code" }), "rb-c-" + r.id);
+    const account = keep(h("input", { inputmode: "numeric", maxlength: "12", placeholder: "Account number", "aria-label": "Account number" }), "rb-a-" + r.id);
+    const type = keep(h("select", { "aria-label": "Account type" }, h("option", { value: "current", text: "Current / cheque" }), h("option", { value: "savings", text: "Savings" })), "rb-t-" + r.id);
+    const go = h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: async () => {
+      go.disabled = true; msg.className = "form-msg"; msg.textContent = "Sending your refund…";
+      try {
+        const res = await fns.httpsCallable("tripRefundBank")({ tripId: r.id, holder: holder.value, bankName: bank.value, branch: branch.value, account: account.value, type: type.value });
+        const d = res.data || {};
+        msg.className = "form-msg " + (d.refunded > 0 ? "ok" : "err"); msg.textContent = d.refunded > 0 ? money(d.refunded) + " is on its way to your bank account." : (d.error || "That didn't work. Check the details and try again.");
+        ["rb-h-", "rb-b-", "rb-c-", "rb-a-", "rb-t-"].forEach((k) => clearDraft(k + r.id));
+      } catch (e) { console.warn(e); msg.className = "form-msg err"; msg.textContent = (e && e.message) || "That didn't work. Try again."; }
+      go.disabled = false;
+    } }, "Refund " + money(due) + " to this account");
+    return h("div", { class: "pay-box" }, h("b", { class: "t", text: "Where should we send your " + money(due) + " refund?" }),
+      h("p", { text: "You paid by instant EFT, so PayFast refunds it to a bank account. Siyahamba doesn't keep these details." }),
+      h("div", { class: "fields refund-bank" }, holder, bank, branch, account, type), h("div", { class: "actions", style: "margin:0" }, go, msg));
   }
   function payNowButton(r, label) {
     const text = label || "Pay " + money(r.fare) + " now";
@@ -3212,6 +3206,68 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     container.replaceChildren(svg, tip);
   }
 
+  /* ---------- Weekly payouts ---------- */
+  // Weeks run Sunday 00:00 to Saturday 23:59 South African time. Payday is the Tuesday after.
+  const SAST_MS = 2 * 3600e3, DAY_MS = 86400e3;
+  const round2 = (n) => Math.round(Number(n) * 100) / 100;
+  function payWeekStart(t) { const d = new Date(t + SAST_MS); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - d.getUTCDay()) - SAST_MS; }
+  const payDayOf = (ws) => ws + 9 * DAY_MS;
+  const weekKey = (ws) => new Date(ws + SAST_MS).toISOString().slice(0, 10);
+  const dayText = (t, opts) => new Date(t).toLocaleDateString("en-ZA", Object.assign({ timeZone: "Africa/Johannesburg", weekday: "short", day: "numeric", month: "short" }, opts || {}));
+  const weekText = (ws) => dayText(ws, { weekday: undefined }) + " – " + dayText(ws + 6 * DAY_MS, { weekday: undefined });
+  // PayFast's real fee is recorded with each payment. If it isn't known (an older trip), it's estimated.
+  const CARD_FEE = { pct: Number(window.SIYAHAMBA_CARD_FEE_PCT) || 3.5, fixed: Number(window.SIYAHAMBA_CARD_FEE_FIXED) || 2 };
+  const cardFeeKnown = (r) => r.payMode !== "card" || Array.isArray(r.pfPayments);
+  function cardFeeOf(r) {
+    if (r.payMode !== "card") return 0;
+    if (Array.isArray(r.pfPayments)) return round2(Number(r.pfFee) || 0);
+    return round2(((Number(r.amountPaid) || Number(r.fare) || 0) * CARD_FEE.pct / 100 + CARD_FEE.fixed) * 1.15);
+  }
+  const tripNet = (r) => round2((Number(r.fare) || 0) - (Number(r.commission) || feeFor(r.fare)) - cardFeeOf(r));
+  const completedAt = (r) => r.completedAt || r.updatedAt || r.acceptedAt || r.createdAt || 0;
+  let payoutsAll = [], bonusesAll = [];   // owners: every payout and bonus; drivers: their own
+  // Everything a driver is owed or was paid, week by week, newest first.
+  function payoutWeeks(driverId) {
+    const now = Date.now(), weeks = {};
+    const week = (ws) => weeks[ws] || (weeks[ws] = { ws, payDay: payDayOf(ws), trips: [], hold: [], bonuses: [], gross: 0, malita: 0, card: 0, bonus: 0, net: 0, estimated: false, paid: null });
+    const paid = payoutsAll.filter((x) => x.driverId === driverId);
+    const paidTrips = new Set(paid.flatMap((x) => x.trips || []));
+    paid.forEach((x) => { const w = week(x.weekStart); w.paid = x; });
+    const lastFinished = payWeekStart(now) - 7 * DAY_MS;
+    allRequests.filter((r) => r.driverId === driverId && r.status === "completed" && !paidTrips.has(r.id) && r.payStatus !== "refunded" && r.payStatus !== "released").forEach((r) => {
+      let ws = payWeekStart(completedAt(r));
+      if (weeks[ws] && weeks[ws].paid) ws = Math.max(ws + 7 * DAY_MS, lastFinished);   // finished after that week was paid: next payout
+      const w = week(ws);
+      if (r.issueStatus === "open") { w.hold.push(r); return; }
+      w.trips.push(r);
+    });
+    bonusesAll.filter((b) => b.driverId === driverId && !b.payoutId).forEach((b) => {
+      let ws = payWeekStart(b.at || now);
+      if (weeks[ws] && weeks[ws].paid) ws = Math.max(ws + 7 * DAY_MS, lastFinished);
+      week(ws).bonuses.push(b);
+    });
+    Object.values(weeks).forEach((w) => {
+      if (w.paid) { Object.assign(w, { gross: w.paid.gross, malita: w.paid.malita, card: w.paid.cardFees, bonus: w.paid.bonuses || 0, net: w.paid.net, count: (w.paid.trips || []).length }); return; }
+      w.gross = round2(w.trips.reduce((t, r) => t + (Number(r.fare) || 0), 0));
+      w.malita = round2(w.trips.reduce((t, r) => t + (Number(r.commission) || feeFor(r.fare)), 0));
+      w.card = round2(w.trips.reduce((t, r) => t + cardFeeOf(r), 0));
+      w.bonus = round2(w.bonuses.reduce((t, b) => t + (Number(b.amount) || 0), 0));
+      w.net = round2(w.gross - w.malita - w.card + w.bonus);
+      w.estimated = w.trips.some((r) => !cardFeeKnown(r));
+      w.count = w.trips.length;
+      w.finished = w.ws + 7 * DAY_MS <= now;
+    });
+    return Object.values(weeks).filter((w) => w.paid || w.count || w.hold.length || w.bonuses.length).sort((a, b) => b.ws - a.ws);
+  }
+  function payoutBreakdown(w) {
+    return h("dl", { class: "payout-dl" },
+      h("dt", { text: "Trip fares (" + (w.count || 0) + " trip" + (w.count === 1 ? "" : "s") + ")" }), h("dd", { text: money2(w.gross) }),
+      h("dt", { text: "Siyahamba " + COMMISSION_PCT + "%" }), h("dd", { text: "− " + money2(w.malita) }),
+      h("dt", { text: "Card payment fees (PayFast)" + (w.estimated ? ", estimated" : "") }), h("dd", { text: "− " + money2(w.card) }),
+      w.bonus ? h("dt", { text: "Bonuses" }) : null, w.bonus ? h("dd", { text: "+ " + money2(w.bonus) }) : null,
+      h("dt", { class: "total", text: "Payout" }), h("dd", { class: "total", text: money2(w.net) }));
+  }
+
   /* ---------- Driver earnings ---------- */
   let earnPeriod = "week";
   const weekStart = (t) => { const d = new Date(t); const day = (d.getDay() + 6) % 7; d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - day); return d.getTime(); };
@@ -3221,22 +3277,21 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     const done = allRequests.filter((r) => r.driverId === store.me && r.status === "completed");
     const inP = done.filter((r) => (r.acceptedAt || r.createdAt || 0) >= from);
     const fees = inP.reduce((t, r) => t + (Number(r.commission) || 0), 0);
+    const cardFees = inP.reduce((t, r) => t + cardFeeOf(r), 0);
     const gross = inP.reduce((t, r) => t + (Number(r.fare) || 0), 0);
-    const app = inP.filter((r) => r.payMode === "secure");
-    const paidOut = app.filter((r) => r.payStatus === "released").reduce((t, r) => t + r.fare, 0);
-    const waiting = app.filter((r) => ["held", "claimed", "disputed"].includes(r.payStatus)).reduce((t, r) => t + r.fare, 0);
+    const next = payoutWeeks(store.me).filter((w) => !w.paid && w.count).sort((a, b) => a.ws - b.ws)[0];
     const tile = (label, value, note) => h("div", { class: "stat" }, h("span", { text: label }), h("b", { text: value }), note ? h("span", { text: note }) : null);
     $("earn-tiles").replaceChildren(
-      tile("You earned", money(gross - fees), "after Siyahamba's fee"),
+      tile("You earned", money(gross - fees - cardFees), "after all fees"),
       tile("Trips completed", String(inP.length), money(gross) + " in fares"),
-      tile("Siyahamba fees", money(fees), COMMISSION_PCT + "% from credit"),
-      tile("In-app payments", money(paidOut), waiting ? money(waiting) + " still to be paid out" : "all paid out"));
+      tile("Fees", money(fees + cardFees), "Siyahamba " + money(fees) + " · card " + money(cardFees)),
+      tile("Next payout", next ? money(next.net) : money(0), next ? "on " + dayText(next.payDay) : "no trips waiting"));
     // Last 8 weeks, one bar per week
     const w0 = weekStart(now), weeks = [];
     for (let i = 7; i >= 0; i--) {
       const start = w0 - i * 7 * 86400000, end = start + 7 * 86400000;
       const rs = done.filter((r) => { const t = r.acceptedAt || r.createdAt || 0; return t >= start && t < end; });
-      weeks.push({ start, trips: rs.length, earned: rs.reduce((t, r) => t + (Number(r.fare) || 0) - (Number(r.commission) || 0), 0) });
+      weeks.push({ start, trips: rs.length, earned: rs.reduce((t, r) => t + tripNet(r), 0) });
     }
     barChart($("earn-chart"), weeks.map((w) => {
       const label = new Date(w.start).toLocaleDateString("en-ZA", { day: "numeric", month: "short" });
@@ -3318,7 +3373,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
         h("div", null, h("button", { type: "button", class: "linkbtn", onclick: async (e) => {
           const b = e.currentTarget; b.disabled = true;
           const res = r.payMode === "card"
-            ? await store.update(r.id, { fare: r.originalFare, offerTo: "", offerAt: Date.now(), refundDue: heldOf(r) - r.originalFare }).then(() => ({ ok: true }), (err) => { console.warn(err); return { ok: false }; })
+            ? await choosePrice(r, "")
             : await store.walletTripChange(r, { fare: r.originalFare, offerTo: "", offerAt: Date.now() }, r.originalFare, false).catch((err) => { console.warn(err); return { ok: false }; });
           if (!res.ok) { b.disabled = false; if (res.short) toast(h("span", { text: "Top up at least " + money(res.short) + " to go back to the original price." })); }
         } }, "Choose a different offer")));
@@ -3334,9 +3389,9 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
           const b = e.currentTarget;
           try {
             if (r.payMode === "card") {
-              const paid = heldOf(r);
-              if (o.amount > paid) { if (!(await startPayment(r.id, o.driverId))) b.disabled = false; return; }
-              await store.update(r.id, { fare: o.amount, offerTo: o.driverId, offerAt: Date.now(), originalFare: r.originalFare || r.fare, refundDue: paid - o.amount });
+              if (o.amount > heldOf(r)) { if (!(await startPayment(r.id, o.driverId))) b.disabled = false; return; }
+              const res = await choosePrice(r, o.driverId);
+              if (!res.ok) b.disabled = false;
               return;
             }
             const res = await store.walletTripChange(r, { fare: o.amount, offerTo: o.driverId, offerAt: Date.now(), originalFare: r.originalFare || r.fare }, o.amount, false);
@@ -3350,7 +3405,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   /* ---------- Owner: business charts ---------- */
   function renderBusiness() {
     const now = Date.now(), w0 = weekStart(now), weeks = [];
-    const earned = allRequests.filter((r) => r.commission && !(r.status === "cancelled" && r.commissionDecision !== "kept"));
+    const earned = allRequests.filter((r) => earnedFrom(r) > 0);
     for (let i = 11; i >= 0; i--) {
       const start = w0 - i * 7 * 86400000, end = start + 7 * 86400000;
       const rs = earned.filter((r) => { const t = r.acceptedAt || r.createdAt || 0; return t >= start && t < end; });
@@ -3393,20 +3448,19 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
             e.currentTarget.disabled = true;
             try {
               const db = store.db, batch = db.batch(), now = Date.now();
-              batch.update(db.doc("drivers/" + ref.id), { credit: firebase.firestore.FieldValue.increment(REFERRAL_REWARD), updatedAt: now });
-              batch.set(db.collection("topups").doc(), { driverId: ref.id, amount: REFERRAL_REWARD, ref: "Referral reward: " + (d.name || "new driver"), at: now, by: store.me });
+              batch.set(db.collection("payoutBonuses").doc(), { driverId: ref.id, amount: REFERRAL_REWARD, reason: "Referral reward: " + (d.name || "new driver"), at: now, by: store.me });
               batch.update(db.doc("drivers/" + d.id), { referralPaid: true, updatedAt: now });
               await batch.commit();
             } catch (err) { console.warn(err); e.currentTarget.disabled = false; }
-          } }, "Give " + money(REFERRAL_REWARD) + " credit to " + (ref.name || "the driver")) : null,
+          } }, "Add " + money(REFERRAL_REWARD) + " to " + (ref.name || "the driver") + "'s next payout") : null,
           h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: async (e) => { e.currentTarget.disabled = true; try { await store.db.doc("drivers/" + d.id).update({ referralPaid: "declined", updatedAt: Date.now() }); } catch (err) { e.currentTarget.disabled = false; } } }, "No reward")));
     }), ...(due.length ? [] : [empty("No rewards due", waiting.length ? waiting.length + " invited driver" + (waiting.length === 1 ? " hasn't" : "s haven't") + " completed a trip yet." : "When an invited driver completes their first trip, it shows here.")]));
   }
   function inviteBox() {
     const code = (account && account.code) || codeFor(store.me);
     const text = "Join Siyahamba and get group taxi jobs: " + location.origin + location.pathname + "#driver\nUse my code " + code + " when you register.";
-    return h("div", { class: "invite" }, h("b", { text: "Invite drivers, earn " + money(REFERRAL_REWARD) + " credit" }),
-      h("span", null, "Your code: ", h("span", { class: "ref", text: code }), ". You get " + money(REFERRAL_REWARD) + " credit when a driver you invite completes their first trip."),
+    return h("div", { class: "invite" }, h("b", { text: "Invite drivers, earn " + money(REFERRAL_REWARD) }),
+      h("span", null, "Your code: ", h("span", { class: "ref", text: code }), ". You get " + money(REFERRAL_REWARD) + " in your payout when a driver you invite completes their first trip."),
       h("div", { class: "trip-actions" }, copyBtn(code), h("a", { class: "btn btn-wa btn-sm", style: "text-decoration:none", href: "https://wa.me/?text=" + encodeURIComponent(text), target: "_blank", rel: "noopener" }, "Invite on WhatsApp")));
   }
 
@@ -3522,6 +3576,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
 
   /* ---------- Repeat booking ---------- */
   function bookAgain(r, reverse) {
+    if (openTripId) { openTripId = null; render(); }   // leave the trip details: the form is on Home
     const a = placeOf(r, "pickup"), b = placeOf(r, "dropoff");
     const from = reverse ? b : a, to = reverse ? a : b;
     location.hash = "#passenger";
@@ -3630,11 +3685,18 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
             : "Pay by card or instant EFT with PayFast. Drivers see your request as soon as it's paid." }),
           h("div", { class: "actions", style: "margin:0" }, payNowButton(r, checking ? "Pay again" : null)));
       }
-      if (r.payStatus === "refund_due") return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Refund of " + money(due || paid) + " to your card" }), h("p", { text: "Siyahamba refunds it through PayFast. It usually reaches you within a few working days." }));
-      if (r.payStatus === "refunded") return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Refunded to your card" }), h("p", { text: money(r.refunded || paid) + " was refunded through PayFast." }));
+      if (r.refundNeedsBank && due > 0) return refundBankForm(r);
+      if (due > 0 && r.refundError) return h("div", { class: "pay-box warn" }, h("b", { class: "t", text: "Your refund of " + money(due) + " is being sorted out" }), h("p", { text: "PayFast couldn't refund it automatically. Siyahamba has been told and will make sure you get it back." }));
+      if (r.payStatus === "refund_due" || (r.status === "cancelled" && due > 0)) return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Refund of " + money(due || paid) + " on its way" }), h("p", { text: "Refunded through PayFast to the card or account you paid with. It usually shows within a few working days." }));
+      if (r.payStatus === "refunded") return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Refunded: " + money(r.refunded || paid) }), h("p", { text: "Refunded through PayFast to the card or account you paid with." }));
       if (due > 0 && r.status !== "cancelled") {
         const box = payBoxPaid(r);
-        if (box) box.append(h("p", { text: money(due) + " of what you paid will be refunded to your card, because the driver's price was lower." }));
+        if (box) box.append(h("p", { text: money(due) + " of what you paid is being refunded to you, because the driver's price was lower." }));
+        return box;
+      }
+      if (Number(r.refunded) > 0 && r.status !== "cancelled") {
+        const box = payBoxPaid(r);
+        if (box) box.append(h("p", { text: money(r.refunded) + " was refunded to you." }));
         return box;
       }
       return payBoxPaid(r);
@@ -3652,22 +3714,15 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     }
     if (ps === "released") return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Driver paid" }), h("p", { text: "Thank you for travelling with Siyahamba." }));
     if (ps === "refunded") return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Refunded to your wallet" }));
-    if (r.status === "completed" && !r.passengerConfirmed) {
-      return h("div", { class: "pay-box" }, h("b", { class: "t", text: "Did you arrive safely?" }),
-        h("p", { text: "When you confirm, Siyahamba pays your " + money(r.fare) + " to the driver. If something went wrong, report it below instead." }),
-        h("div", { class: "actions", style: "margin:0" }, h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: async (e) => {
-          e.currentTarget.disabled = true;
-          try { await store.update(r.id, { passengerConfirmed: true }); } catch (err) { console.warn(err); e.currentTarget.disabled = false; }
-        } }, "Yes, pay the driver")));
-    }
-    if (r.passengerConfirmed) return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: "Thanks for confirming" }), h("p", { text: "Siyahamba is paying the driver." }));
+    if (r.status === "completed") return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: (r.payMode === "card" ? "Paid by card: " : "Paid: ") + money(r.fare) }), h("p", { text: "Thank you for travelling with Siyahamba." }));
     return h("div", { class: "pay-box ok" }, h("b", { class: "t", text: how + money(r.fare) }), h("p", { text: "Siyahamba holds it safely and only pays the driver after you arrive and confirm." }));
   }
   /* ---------- Activity: past trips and trip details (like other ride apps) ---------- */
   let openTripId = null;
   const staticMaps = {};
   const MINIBUS_SVG = '<svg viewBox="0 0 64 40" aria-hidden="true"><path d="M6 12c0-3 2-5 5-5h30c2 0 3.6.8 4.8 2.3l8.6 10.6c1 1.2 1.6 2.8 1.6 4.4V30a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z" fill="#F7F9FB" stroke="#9AA7B3" stroke-width="1.5"/><path d="M10 11h8v8h-8zM21 11h8v8h-8zM32 11h8v8h-8zM43 11h1.5c.9 0 1.7.4 2.3 1.1l5.2 6.9H43z" fill="#2B3A48"/><path d="M6 23h50" stroke="#F2B705" stroke-width="3"/><circle cx="17" cy="32" r="5" fill="#1B2631"/><circle cx="17" cy="32" r="2" fill="#C9D2DA"/><circle cx="47" cy="32" r="5" fill="#1B2631"/><circle cx="47" cy="32" r="2" fill="#C9D2DA"/></svg>';
-  const needsAction = (r) => r.status === "completed" && (r.payMode === "wallet" || r.payMode === "secure") && (r.payStatus || "held") === "held" && !r.passengerConfirmed;
+  // A card trip whose refund isn't finished stays under "Now", so the passenger can follow it.
+  const needsAction = (r) => r.payMode === "card" && (!!r.refundNeedsBank || Number(r.refundDue) > 0);
   const isCurrent = (r) => ["unpaid", "open", "accepted", "enroute", "ontrip"].includes(r.status) || needsAction(r) || r.issueStatus === "open";
   function tripDate(r) { const d = r.when && r.when !== "now" ? new Date(r.when) : new Date(r.createdAt || Date.now()); return isNaN(d) ? new Date(r.createdAt || Date.now()) : d; }
   function shortWhen(d) { return d.toLocaleDateString("en-ZA", { day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" }); }
@@ -3801,10 +3856,14 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       foot.append(h("button", { type: "button", class: "btn btn-danger btn-sm", onclick: (e) => confirmInline(e.currentTarget,
         r.status === "unpaid" ? "Cancel this trip? Nothing has been paid."
           : toWallet ? "Cancel this trip? " + money(r.fare) + " goes back to your wallet."
-          : toCard ? "Cancel this trip? Siyahamba refunds " + money(heldOf(r)) + " to your card."
+          : toCard || (r.payMode === "card" && r.status === "accepted") ? "Cancel this trip? " + money(heldOf(r)) + " is refunded to you automatically."
           : paid || r.payMode === "wallet" || r.payMode === "card" ? "Cancel this trip? A driver has accepted, so Siyahamba will review your refund." : "Cancel this trip?", async () => {
         if (toWallet) { const res = await store.walletTripChange(r, { status: "cancelled", payStatus: "refunded", refundedAt: Date.now() }, 0, true); if (!res.ok) throw new Error("changed"); }
-        else if (toCard) await store.update(r.id, { status: "cancelled", payStatus: "refund_due", refundDue: heldOf(r) });
+        else if (r.payMode === "card" && fns) {
+          const res = await fns.httpsCallable("tripCancel")({ tripId: r.id });
+          const d = res.data || {};
+          toast(h("span", { text: d.refunded > 0 ? money(d.refunded) + " refunded to you through PayFast." : d.needBank ? "Trip cancelled. Add your bank details on the trip to get your refund." : "Trip cancelled." }));
+        }
         else await store.update(r.id, { status: "cancelled" });
       }) }, "Cancel trip"));
     } else {
@@ -3841,15 +3900,13 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     if (mine && mine.seats < need.seats) msg.textContent = "Needs a " + need.short + ". Your " + mine.short + " takes " + mine.seats + " passengers.";
     else if (r.vehicles > 1) msg.textContent = "Needs " + r.vehicles + " vehicles. Bring drivers from your rank.";
     if (r.type === "long" && driver && !driver.pdp) msg.textContent = "Long trips need a PrDP and operating licence.";
-    const fee = feeFor(r.fare), credit = account ? Number(account.credit) || 0 : 0;
-    const short = Math.max(0, fee - credit);
-    card.insertBefore(h("div", { class: "split" }, "Siyahamba fee ", h("b", { text: money(fee) }), " from your credit · You receive ", h("b", { text: money(r.fare - fee) })), card.lastChild);
+    const fee = feeFor(r.fare), cf = cardFeeOf(r);
+    card.insertBefore(h("div", { class: "split" }, "You receive about ", h("b", { text: money2(r.fare - fee - cf) }), " in your Tuesday payout · Siyahamba " + COMMISSION_PCT + "% " + money2(fee) + (cf ? " · card fee about " + money2(cf) : "")), card.lastChild);
     const approved = vettingOf() === "approved";
-    if (driver && short > 0) msg.textContent = "Top up at least " + money(short) + " to accept this job.";
     if (!approved) msg.textContent = account && account.vetting === "pending" ? "You can accept jobs once Siyahamba approves your profile." : "Complete your driver profile to accept jobs.";
     const ob = driverOfferBox(r, approved);
     if (ob) card.insertBefore(ob, card.lastChild);
-    const btn = h("button", { type: "button", class: "btn btn-go btn-sm", disabled: !driver || !approved || !store.canWrite || (r.type === "long" && !driver.pdp) || short > 0 }, "Accept job");
+    const btn = h("button", { type: "button", class: "btn btn-go btn-sm", disabled: !driver || !approved || !store.canWrite || (r.type === "long" && !driver.pdp) }, "Accept job");
     btn.addEventListener("click", async () => {
       btn.disabled = true; btn.textContent = "Accepting…";
       try {
@@ -3859,13 +3916,12 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
         });
         if (res === "ok") goTab("jobs");
             if (res === "taken") { msg.textContent = "Another driver took this job."; btn.textContent = "Taken"; }
-        else if (res === "no_credit") { msg.textContent = "Not enough credit. Top up to accept."; btn.textContent = "Accept job"; }
         else if (res === "not_approved") { msg.textContent = "Your profile isn't approved yet."; btn.textContent = "Accept job"; }
         else if (res === "no_account") { msg.textContent = "Save your vehicle details again, then accept."; btn.disabled = false; btn.textContent = "Accept job"; }
       } catch (e) { console.warn(e); msg.textContent = isPermanent() || store.mode !== "db" ? "Couldn't accept. Try again." : "Sign in to accept jobs."; btn.disabled = false; btn.textContent = "Accept job"; }
     });
     if (!driver) msg.textContent = "Complete your driver profile to accept jobs.";
-    card.insertBefore(h("div", { class: "split" }, "Paid: " + money(r.fare) + " is held by Siyahamba. You're paid after the trip."), card.lastChild);
+    card.insertBefore(h("div", { class: "split" }, "Already paid by the group. Siyahamba holds it until your weekly payout."), card.lastChild);
     card.insertBefore(h("div", { class: "split", style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap" }, "Group leader", ratingFor(r.requesterId)), card.lastChild);
     const km = kmFromMe(r);
     if (km != null) card.insertBefore(h("div", { class: "dist", text: "Pick-up about " + km + " km from you" }), card.children[1]);
@@ -3901,16 +3957,15 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       ));
       if (isActive(r)) card.append(h("div", { class: "trip-actions" }, sosButton(r, "driver")));
     }
-    if ((r.payMode === "secure" || r.payMode === "wallet") && r.status !== "cancelled") {
-      const ps = r.payStatus || "unpaid";
+    if (["secure", "wallet", "card"].includes(r.payMode) && r.status !== "cancelled") {
+      const ps = r.payStatus || "unpaid", pay = payDayOf(payWeekStart(r.status === "completed" ? completedAt(r) : Date.now()));
       const line = ps === "released" ? "Paid out to your bank account. Thank you."
-        : ps === "held" ? (r.passengerConfirmed ? "The group confirmed. Siyahamba is paying you " + money(r.fare) + "." : money(r.fare) + " is paid and held by Siyahamba. You're paid after the group confirms they arrived.")
-        : ps === "claimed" ? "The group says they've paid. Siyahamba is checking."
-        : ps === "disputed" ? "The group reported a problem. Siyahamba is holding the payment and will contact you."
-        : "Waiting for the group to pay in the app. Don't start the trip until it shows as held.";
-      card.append(h("div", { class: "pay-box" + (ps === "held" || ps === "released" ? " ok" : ps === "disputed" ? " warn" : "") }, h("p", { text: line })));
+        : r.issueStatus === "open" ? "On hold: a problem was reported. Siyahamba will contact you."
+        : r.status === "completed" ? "In your payout on " + dayText(pay) + "."
+        : "Already paid by the group. Siyahamba holds it until your weekly payout.";
+      card.append(h("div", { class: "pay-box" + (r.issueStatus === "open" ? " warn" : " ok") }, h("p", { text: line })));
     }
-    if (r.commission && r.status !== "cancelled") card.append(h("div", { class: "split" }, "You receive ", h("b", { text: money(r.fare - r.commission) }), " · Siyahamba fee ", h("b", { text: money(r.commission) }), " paid from credit"));
+    if (r.commission && r.status !== "cancelled") card.append(h("div", { class: "split" }, "You receive ", h("b", { text: money2(tripNet(r)) }), " · Siyahamba " + COMMISSION_PCT + "% " + money2(r.commission) + (cardFeeOf(r) ? " · card fee " + money2(cardFeeOf(r)) : "")));
     const dsb = supportBox(r, "driver");
     if (dsb) card.append(dsb);
     if (r.status === "completed") card.append(rateBox(r, "passenger"));
@@ -3923,13 +3978,11 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       const b = e.currentTarget;
       try { await store.update(r.id, { status: nx.to, [nx.to + "At"]: Date.now() }); if (nx.to === "completed") queueReceipts(r); } catch (err) { b.disabled = false; }
     } }, nx.label));
-    if (r.status === "accepted") acts.append(h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: (e) => confirmInline(e.currentTarget, r.commission ? "Give this job back? Your " + money(r.commission) + " fee comes back to your credit." : "Give this job back?", async () => {
+    if (r.status === "accepted") acts.append(h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: (e) => confirmInline(e.currentTarget, "Give this job back? Another driver can take it.", async () => {
       const res = await store.giveBack(r.id);
       if (res !== "ok") throw new Error(res);
     }) }, "Give job back"));
-    if (r.status === "cancelled") acts.append(h("span", { class: "meta", text: r.commission
-      ? (r.commissionDecision === "refunded" ? "The group cancelled. Your fee was refunded." : r.commissionDecision === "kept" ? "The group cancelled. The fee was not refunded." : "The group cancelled. Siyahamba will review your fee.")
-      : "The group cancelled" }));
+    if (r.status === "cancelled") acts.append(h("span", { class: "meta", text: "The group cancelled. You don't pay any fee." }));
     foot.append(acts);
     card.append(foot);
     return card;
@@ -4002,60 +4055,58 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     render();
   }));
 
-  /* ---------- Driver credit ---------- */
-  function renderCredit() {
-    const credit = account ? Number(account.credit) || 0 : 0;
-    const bal = $("credit-bal");
-    bal.textContent = money(credit);
-    bal.classList.toggle("low", credit < 100);
-    $("topup-info").textContent = TOPUP_INFO;
-    $("topup-ref").textContent = driver ? (account && account.code) || codeFor(store.me) : "Save your vehicle first";
-    $("demo-topup").hidden = store.mode === "db";
-    $("credit-note").textContent = !driver
-      ? "Complete your driver profile below to open your credit account."
-      : "When you accept a job, Siyahamba's " + COMMISSION_PCT + "% fee comes off your credit. If you give the job back, the fee is returned.";
-    const mineHeld = allRequests.filter((r) => r.driverId === store.me && r.payMode === "secure" && r.payStatus === "held" && r.status !== "cancelled");
-    const heldSum = mineHeld.reduce((t, r) => t + (Number(r.fare) || 0), 0);
-    $("held-line").hidden = !heldSum;
-    $("held-line").replaceChildren("Held for you by Siyahamba: ", h("b", { text: money(heldSum) }), " (" + mineHeld.length + " trip" + (mineHeld.length === 1 ? "" : "s") + ")");
-    const list = myTopups.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
-    $("topup-list").replaceChildren(...list.map((t) => h("div", null,
-      h("span", { text: new Date(t.at).toLocaleDateString("en-ZA", { day: "numeric", month: "short" }) + (t.ref ? " · " + t.ref : "") }),
-      h("b", { text: "+" + money(t.amount) }))));
+  /* ---------- Driver payouts ---------- */
+  function renderCredit() { renderPayouts(); }
+  function renderPayouts() {
+    const weeks = payoutWeeks(store.me), now = Date.now();
+    const due = weeks.filter((w) => !w.paid && w.count);
+    const owed = round2(due.reduce((t, w) => t + w.net, 0));
+    const paidTotal = round2(weeks.filter((w) => w.paid).reduce((t, w) => t + w.net, 0));
+    const next = due.slice().sort((a, b) => a.ws - b.ws)[0];
+    const tile = (label, value, note) => h("div", { class: "stat" }, h("span", { text: label }), h("b", { text: value }), note ? h("span", { text: note }) : null);
+    $("payout-tiles").replaceChildren(
+      tile("Next payout", next ? money2(next.net) : money2(0), next ? dayText(next.payDay, { year: undefined }) + (next.finished ? "" : " (week still running)") : "no trips waiting"),
+      tile("Owed to you", money2(owed), due.length + " week" + (due.length === 1 ? "" : "s") + " not paid yet"),
+      tile("Paid to you", money2(paidTotal), "all time"));
+    $("payout-weeks").replaceChildren(...(weeks.length ? weeks.slice(0, 10).map((w) => {
+      const status = w.paid ? "Paid " + dayText(w.paid.paidAt || w.payDay) : w.finished ? (now > w.payDay + DAY_MS ? "Due " + dayText(w.payDay) + " (on its way)" : "Paid on " + dayText(w.payDay)) : "This week so far · paid " + dayText(w.payDay);
+      const trips = (w.paid ? allRequests.filter((r) => (w.paid.trips || []).includes(r.id)) : w.trips).sort((a, b) => completedAt(b) - completedAt(a));
+      return h("article", { class: "trip payout-week", "data-status": w.paid ? "completed" : "accepted" },
+        h("div", { class: "trip-top" }, h("div", null, h("div", { class: "route", text: weekText(w.ws) }), h("div", { class: "meta" }, h("span", { text: status }))),
+          h("span", { class: "fare", text: money2(w.net) })),
+        payoutBreakdown(w),
+        w.hold.length ? h("p", { class: "hint", style: "margin:0", text: w.hold.length + " trip" + (w.hold.length === 1 ? " is" : "s are") + " on hold while Siyahamba sorts out a reported problem." }) : null,
+        trips.length ? h("details", { class: "table-view" }, h("summary", { text: "Trips this week" }),
+          h("div", { class: "mini-list" }, ...trips.map((r) => h("div", null, h("span", { text: dayText(completedAt(r)) + " · " + r.pickup + " → " + r.dropoff }), h("b", { text: money2(tripNet(r)) }))))) : null);
+    }) : [empty("No payouts yet", "When you complete trips, your weekly payout shows here.")]));
+    const bank = driver && [driver.bankName, driver.bankAccount].filter(Boolean).join(" · ");
+    $("payout-bank").textContent = !driver ? "Complete your driver profile to get paid." : bank ? "Paid into: " + bank + ". Change it in Profile." : "Add your bank details in Profile so Siyahamba can pay you.";
   }
-  $("demo-topup").addEventListener("click", () => {
-    const acc = store.localAccount();
-    store.saveLocalAccount({ ...acc, credit: (Number(acc.credit) || 0) + 500 });
-    myTopups = [{ amount: 500, ref: "Test credit", at: Date.now() }, ...myTopups];
-    renderCredit(); render();
-  });
 
   /* ---------- Owner dashboard ---------- */
-  function earnedFrom(r) {
-    if (!r.commission) return 0;
-    if (r.status === "cancelled" && r.commissionDecision !== "kept") return 0;
-    return Number(r.commission) || 0;
-  }
+  // Siyahamba earns its 10% on completed trips (taken from the driver's payout).
+  function earnedFrom(r) { return r.status === "completed" && r.driverId ? Number(r.commission) || feeFor(r.fare) : 0; }
   function renderAdmin() {
     if (!admin.on) return;
     const now = new Date(), monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-    const paid = allRequests.filter((r) => r.commission);
+    const paid = allRequests.filter((r) => earnedFrom(r) > 0);
     const earned = paid.reduce((t, r) => t + earnedFrom(r), 0);
-    const month = paid.filter((r) => (r.acceptedAt || 0) >= monthStart);
+    const month = paid.filter((r) => completedAt(r) >= monthStart);
     const earnedMonth = month.reduce((t, r) => t + earnedFrom(r), 0);
-    const held = admin.drivers.reduce((t, d) => t + (Number(d.credit) || 0), 0);
-    const pending = allRequests.filter((r) => r.status === "cancelled" && r.commission && !r.commissionDecision);
+    const completed = allRequests.filter((r) => r.status === "completed" && r.driverId);
+    const cardMonth = completed.filter((r) => completedAt(r) >= monthStart).reduce((t, r) => t + cardFeeOf(r), 0);
+    const owedDrivers = admin.drivers.reduce((t, d) => t + payoutWeeks(d.id).filter((w) => !w.paid).reduce((x, w) => x + w.net, 0), 0);
+    const paidDrivers = payoutsAll.reduce((t, p) => t + (Number(p.net) || 0), 0);
     const stat = (label, value, note) => h("div", { class: "stat" }, h("span", { text: label }), h("b", { text: value }), note ? h("span", { text: note }) : null);
     $("admin-stats").replaceChildren(
-      stat("Earned this month", money(earnedMonth), month.length + " job" + (month.length === 1 ? "" : "s") + " accepted"),
-      stat("Earned all time", money(earned), paid.length + " job" + (paid.length === 1 ? "" : "s") + " with a fee"),
-      stat("Driver credit held", money(held), "Paid in, not yet used"),
-      stat("Fees to review", String(pending.length), pending.length ? money(pending.reduce((t, r) => t + r.commission, 0)) + " waiting" : "Nothing waiting"),
-      stat("Trips completed", String(allRequests.filter((r) => r.status === "completed").length), "all time"),
-      stat("Paid out to drivers", money(allRequests.filter((r) => r.payStatus === "released").reduce((t, r) => t + (Number(r.fare) || 0), 0)), "all time"),
-      stat("Owed to drivers", money(allRequests.filter((r) => r.payStatus === "held" && r.status === "completed").reduce((t, r) => t + (Number(r.fare) || 0), 0)), "trips done, not paid out yet"),
-      stat("Held for booked trips", money(allRequests.filter((r) => r.payStatus === "held" && ["open", "accepted", "enroute", "ontrip"].includes(r.status)).reduce((t, r) => t + (Number(r.fare) || 0), 0)), "trips not finished yet"),
-      stat("In passenger wallets", money(adminWallets.reduce((t, w) => t + (Number(w.balance) || 0), 0)), adminWallets.length + " wallet" + (adminWallets.length === 1 ? "" : "s")));
+      stat("Earned this month", money(earnedMonth), month.length + " trip" + (month.length === 1 ? "" : "s") + " completed"),
+      stat("Earned all time", money(earned), COMMISSION_PCT + "% of completed trips"),
+      stat("Trips completed", String(completed.length), "all time"),
+      stat("Card fees this month", money2(cardMonth), "PayFast, paid from drivers' payouts"),
+      stat("Owed to drivers", money2(owedDrivers), "next payouts, after all fees"),
+      stat("Paid out to drivers", money2(paidDrivers), "all time"),
+      stat("Held for booked trips", money(allRequests.filter((r) => r.payStatus === "held" && ["open", "accepted", "enroute", "ontrip"].includes(r.status)).reduce((t, r) => t + (Number(r.fare) || 0), 0)), "trips not finished yet"));
+    renderAdminPayouts();
     renderVetting();
     renderPayments();
     renderBusiness();
@@ -4073,32 +4124,56 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
       h("td", null, h("span", { class: "ref", text: d.code || codeFor(d.id) })),
       h("td", null, h("span", { text: (VEHICLES[d.vehicle] || VEHICLES.quantum).short + " " }), d.reg ? h("span", { class: "plate", text: d.reg }) : null),
       h("td", null, ratingFor(d.id)),
-      h("td", { class: "num", text: money(Number(d.credit) || 0) }),
+      h("td", { class: "num", text: money(payoutWeeks(d.id).filter((w) => !w.paid && w.finished).reduce((t, w) => t + w.net, 0)) }),
       h("td", { class: "num", text: money(feesBy[d.id] || 0) })))
       : [h("tr", null, h("td", { colspan: "7", class: "meta", text: "No drivers yet. Drivers appear here once they save their vehicle details." }))]));
 
-    const sel = $("a-driver"), keep = sel.value;
-    sel.replaceChildren(h("option", { value: "", text: "Choose a driver" }), ...drivers.map((d) =>
-      h("option", { value: d.id, text: (d.name || "Unnamed") + " · " + (d.code || codeFor(d.id)) + " · " + money(Number(d.credit) || 0) })));
-    sel.value = drivers.some((d) => d.id === keep) ? keep : "";
-
-    $("admin-refunds").replaceChildren(...(pending.length ? pending.map((r) => {
-      const box = h("article", { class: "trip", "data-status": "cancelled" },
-        h("div", { class: "trip-top" }, h("div", null, routeLine(r)), h("span", { class: "fare", text: money(r.commission) })),
-        h("div", { class: "meta" }, h("span", null, "Driver ", h("b", { text: r.driverName || "Unknown" })), h("span", { text: "Accepted " + (r.acceptedAt ? ago(r.acceptedAt) : "") })));
-      const acts = h("div", { class: "actions", style: "margin:0" },
-        h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: (e) => adminDecide(e.currentTarget, r, "refunded") }, "Refund " + money(r.commission)),
-        h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: (e) => adminDecide(e.currentTarget, r, "kept") }, "Keep fee"));
-      box.append(acts);
-      return box;
-    }) : [empty("Nothing to review", "If a group cancels after a driver accepts, the job shows here so you can decide about the fee.")]));
-
-    const tops = admin.topups.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 12);
-    const names = Object.fromEntries(admin.drivers.map((d) => [d.id, d.name]));
-    $("admin-topups").replaceChildren(...(tops.length ? tops.map((t) => h("div", null,
-      h("span", { text: (names[t.driverId] || "Driver") + " · " + new Date(t.at).toLocaleDateString("en-ZA", { day: "numeric", month: "short" }) + (t.ref ? " · " + t.ref : "") }),
-      h("b", { text: "+" + money(t.amount) }))) : [h("div", { class: "meta", text: "No top-ups yet." })]));
+    $("admin-claims-panel").hidden = CARD_PAYMENTS && !adminClaims.some((c) => c.status === "pending");
   }
+  // ---- Weekly driver payouts ----
+  function renderAdminPayouts() {
+    const now = Date.now(), rows = [];
+    admin.drivers.forEach((d) => payoutWeeks(d.id).filter((w) => !w.paid && w.finished && (w.count || w.bonuses.length)).forEach((w) => rows.push({ d, w })));
+    const byWeek = {};
+    rows.forEach((x) => { (byWeek[x.w.ws] = byWeek[x.w.ws] || []).push(x); });
+    const weeks = Object.keys(byWeek).map(Number).sort((a, b) => a - b);
+    $("admin-payout-count").textContent = rows.length;
+    const markPaid = async (items, btn) => {
+      btn.disabled = true;
+      try {
+        const db = store.db, batch = db.batch(), at = Date.now();
+        items.forEach(({ d, w }) => {
+          const id = d.id + "_" + weekKey(w.ws);
+          batch.set(db.doc("payouts/" + id), { driverId: d.id, driverName: d.name || "", weekStart: w.ws, weekEnd: w.ws + 7 * DAY_MS - 1, payDay: w.payDay,
+            trips: w.trips.map((r) => r.id), gross: w.gross, malita: w.malita, cardFees: w.card, bonuses: w.bonus, net: w.net, estimatedFees: w.estimated,
+            bank: [d.bankName, d.bankHolder, d.bankAccount, d.bankBranch].filter(Boolean).join(" · "), paidAt: at, by: store.me });
+          w.trips.forEach((r) => batch.update(db.doc("requests/" + r.id), { payStatus: "released", releasedAt: at, payoutId: id, updatedAt: at }));
+          w.bonuses.forEach((b) => batch.update(db.doc("payoutBonuses/" + b.id), { payoutId: id }));
+        });
+        await batch.commit();
+      } catch (e) { console.warn(e); btn.disabled = false; throw e; }
+    };
+    $("admin-payouts").replaceChildren(...(weeks.length ? weeks.map((ws) => {
+      const items = byWeek[ws], total = round2(items.reduce((t, x) => t + x.w.net, 0)), late = now > payDayOf(ws) + DAY_MS;
+      const allBtn = h("button", { type: "button", class: "btn btn-go btn-sm", onclick: (e) => { const b = e.currentTarget; confirmInline(b, "Have you paid all " + items.length + " driver" + (items.length === 1 ? "" : "s") + " (" + money2(total) + ")?", () => markPaid(items, b)); } }, "All paid");
+      return h("article", { class: "trip", "data-status": late ? "cancelled" : "accepted" },
+        h("div", { class: "trip-top" }, h("div", null, h("div", { class: "route", text: "Week " + weekText(ws) }),
+          h("div", { class: "meta" }, h("span", { text: (late ? "Was due " : "Pay on ") + dayText(payDayOf(ws)) }), h("span", { text: items.length + " driver" + (items.length === 1 ? "" : "s") }))),
+          h("span", { class: "fare", text: money2(total) })),
+        h("div", { class: "table-wrap" }, h("table", { class: "payout-table" },
+          h("thead", null, h("tr", null, ...["Driver", "Bank", "Trips", "Fares", "Siyahamba 10%", "Card fees", "Bonus", "Payout", ""].map((t, i) => h("th", { text: t, style: i >= 2 && i <= 7 ? "text-align:right" : null })))),
+          h("tbody", null, ...items.map(({ d, w }) => h("tr", null,
+            h("td", null, h("b", { text: d.name || "Driver" }), h("div", { class: "meta" }, h("span", { class: "phone", text: d.phone || "" }))),
+            h("td", { class: "bank-cell", text: [d.bankName, d.bankHolder, d.bankAccount, d.bankBranch].filter(Boolean).join(" · ") || "No bank details" }),
+            h("td", { class: "num", text: String(w.count) }), h("td", { class: "num", text: money2(w.gross) }),
+            h("td", { class: "num", text: money2(w.malita) }), h("td", { class: "num", text: money2(w.card) + (w.estimated ? "*" : "") }),
+            h("td", { class: "num", text: w.bonus ? money2(w.bonus) : "—" }), h("td", { class: "num" }, h("b", { text: money2(w.net) })),
+            h("td", null, h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: (e) => { const b = e.currentTarget; confirmInline(b, "Paid " + money2(w.net) + " to " + (d.name || "this driver") + "?", () => markPaid([{ d, w }], b)); } }, "Paid"))))))),
+        items.some((x) => x.w.estimated) ? h("p", { class: "hint", style: "margin:0", text: "* Estimated: PayFast's exact fee wasn't recorded for an older trip." }) : null,
+        h("div", { class: "actions", style: "margin:0" }, allBtn));
+    }) : [empty("No payouts due", "Finished weeks with completed trips show here, ready to pay on Tuesday.")]));
+  }
+
   // ---- Driver approvals ----
   let reviewing = null;
   function renderVetting() {
@@ -4163,67 +4238,61 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
 
   // ---- Passenger payments ----
   function renderPayments() {
-    const sec = allRequests.filter((r) => r.payMode === "secure" || r.payMode === "wallet" || (r.payMode === "card" && r.status !== "unpaid"));
-    const cardRefunds = allRequests.filter((r) => r.payMode === "card" && (r.payStatus === "refund_due" || Number(r.refundDue) > 0));
-    // Card trips not yet confirmed by PayFast. If PayFast shows the money arrived, the owner can release the trip.
-    const cardUnpaid = allRequests.filter((r) => r.payMode === "card" && r.status === "unpaid").sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 15);
-    const unpaidRow = (r) => {
+    const card = (r, kids) => h("article", { class: "trip", "data-status": r.status }, ...kids);
+    const head = (r, extra) => h("div", { class: "trip-top" }, h("div", null, routeLine(r),
+      h("div", { class: "meta" }, h("span", { class: "ref", text: tripRef(r.id) }), h("span", null, h("b", { text: r.contactName || "" })), h("span", { class: "phone", text: r.contactPhone || "" }), extra || null)),
+      h("span", { class: "fare", text: money(r.fare) }));
+    const act = (r, patch) => async (e) => { e.currentTarget.disabled = true; try { await store.update(r.id, patch); } catch (err) { console.warn(err); e.currentTarget.disabled = false; } };
+    const section = (title, items) => items.length ? [h("h3", { text: title + " (" + items.length + ")", style: "margin-top:6px" }), ...items] : [];
+    const retry = (r) => async (e) => { const b = e.currentTarget; b.disabled = true; try { await fns.httpsCallable("ownerRefund")({ tripId: r.id, retry: true }); } catch (err) { console.warn(err); b.textContent = (err && err.message) || "Didn't work"; } b.disabled = false; };
+    // Refunds PayFast couldn't do automatically (rare): try again, or do it by hand in PayFast.
+    const failed = allRequests.filter((r) => r.payMode === "card" && Number(r.refundDue) > 0 && r.refundError);
+    // Card trips PayFast hasn't confirmed after 30 minutes: normally the passenger just didn't pay.
+    const stuck = allRequests.filter((r) => r.payMode === "card" && r.status === "unpaid" && Date.now() - (r.createdAt || 0) > 30 * 60e3 && Date.now() - (r.createdAt || 0) < 3 * DAY_MS)
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 10);
+    const failedRow = (r) => card(r, [head(r, r.pfPaymentId ? h("span", { text: "PayFast ref " + r.pfPaymentId }) : null),
+      h("p", { class: "hint", style: "margin:0", text: "Refund of " + money(r.refundDue) + " didn't go through: " + r.refundError }),
+      h("div", { class: "actions", style: "margin:0" },
+        fns ? h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: retry(r) }, "Try the refund again") : null,
+        h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: act(r, { refundDue: 0, refundError: null, refunded: round2((Number(r.refunded) || 0) + Number(r.refundDue)), refundedAt: Date.now(), ...(r.status === "cancelled" ? { payStatus: "refunded" } : {}) }) }, "I refunded it in PayFast"))]);
+    const stuckRow = (r) => {
       const refIn = keep(h("input", { type: "text", inputmode: "numeric", maxlength: "20", placeholder: "PayFast payment ID (optional)", "aria-label": "PayFast payment ID" }), "pfref-" + r.id);
       return card(r, [head(r, h("span", { text: "Booked " + ago(r.createdAt || Date.now()) })),
-        h("p", { class: "hint", style: "margin:0", text: "Waiting for PayFast to confirm. If PayFast's Transactions list shows " + money(r.fare) + " paid for " + tripRef(r.id) + ", send it to drivers here." }),
+        h("p", { class: "hint", style: "margin:0", text: "Not paid yet. Usually the passenger didn't finish paying, and nothing is needed. Only if PayFast's Transactions list shows " + money(r.fare) + " paid for " + tripRef(r.id) + ", send it to drivers." }),
         h("div", { class: "actions", style: "margin:0;flex-wrap:wrap" }, refIn,
-          h("button", { type: "button", class: "btn btn-go btn-sm", onclick: (e) => confirmInline(e.currentTarget, "Only do this if PayFast shows " + money(r.fare) + " received for " + tripRef(r.id) + ". Send it to drivers?", async () => {
+          h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: (e) => confirmInline(e.currentTarget, "Only if PayFast shows " + money(r.fare) + " received for " + tripRef(r.id) + ". Send it to drivers?", async () => {
             const now = Date.now();
             await store.update(r.id, { status: "open", payStatus: "held", amountPaid: r.fare, paidAt: now, heldAt: now, pfPaymentId: refIn.value.trim() || "checked by owner", paidBy: "owner" });
             clearDraft("pfref-" + r.id);
           }) }, "PayFast shows it paid: send to drivers"))]);
     };
-    const drivers = Object.fromEntries(admin.drivers.map((d) => [d.id, d]));
-    const claimed = sec.filter((r) => r.payStatus === "claimed" && r.status !== "cancelled");
-    const ready = sec.filter((r) => r.payStatus === "held" && r.status === "completed" && r.passengerConfirmed && r.issueStatus !== "open");
-    const problems = sec.filter((r) => r.payStatus === "disputed" || (r.status === "cancelled" && ["held", "claimed"].includes(r.payStatus)) || (r.payStatus === "held" && r.issueStatus === "open"));
-    const refundRow = (r) => {
-      const amt = Number(r.refundDue) || heldOf(r);
-      return card(r, [head(r, r.pfPaymentId ? h("span", { text: "PayFast ref " + r.pfPaymentId }) : null),
-        h("p", { class: "hint", style: "margin:0", text: (r.status === "cancelled" ? "Cancelled. " : "The group took a lower price. ") + "In PayFast, open Transactions, find this payment and refund " + money(amt) + "." }),
-        h("div", { class: "actions", style: "margin:0" }, h("button", { type: "button", class: "btn btn-primary btn-sm",
-          onclick: act(r, { refundDue: 0, refunded: (Number(r.refunded) || 0) + amt, refundedAt: Date.now(), ...(r.status === "cancelled" ? { payStatus: "refunded" } : {}) }) }, "I've refunded " + money(amt) + " in PayFast"))]);
-    };
-    const waiting = sec.filter((r) => r.payStatus === "held" && r.status !== "cancelled" && r.issueStatus !== "open" && !(r.status === "completed" && r.passengerConfirmed));
-    const refundToWallet = (r) => async (e) => {
-      e.currentTarget.disabled = true;
-      try {
-        const db = store.db, batch = db.batch(), now = Date.now();
-        batch.update(db.doc("requests/" + r.id), { payStatus: "refunded", refundedAt: now, updatedAt: now });
-        batch.update(db.doc("wallets/" + r.requesterId), { balance: firebase.firestore.FieldValue.increment(r.fare), updatedAt: now });
-        await batch.commit();
-      } catch (err) { console.warn(err); e.currentTarget.disabled = false; }
-    };
-    const act = (r, patch) => async (e) => { e.currentTarget.disabled = true; try { await store.update(r.id, patch); } catch (err) { console.warn(err); e.currentTarget.disabled = false; } };
-    const head = (r, extra) => h("div", { class: "trip-top" }, h("div", null, routeLine(r),
-      h("div", { class: "meta" }, h("span", { class: "ref", text: tripRef(r.id) }), h("span", null, h("b", { text: r.contactName || "" })), h("span", { class: "phone", text: r.contactPhone || "" }), extra || null)),
-      h("span", { class: "fare", text: money(r.fare) }));
-    const card = (r, kids) => h("article", { class: "trip", "data-status": r.status }, ...kids);
-    const section = (title, items, emptyText) => [h("h3", { text: title + " (" + items.length + ")", style: "margin-top:6px" }), ...(items.length ? items : [h("p", { class: "meta", style: "margin:0", text: emptyText })])];
-    const bank = (d) => d ? [d.bankName, d.bankHolder, d.bankAccount, d.bankBranch].filter(Boolean).join(" · ") || "No bank details saved" : "Driver not found";
-    $("admin-payments").replaceChildren(
-      ...section("Ready to pay the driver", ready.map((r) => card(r, [head(r),
-        h("div", { class: "driver-box" }, h("span", null, "Pay ", h("b", { text: r.driverName || "the driver" })), h("span", { class: "phone", text: bank(drivers[r.driverId]) })),
-        h("p", { class: "hint", style: "margin:0", text: "Both sides confirmed: the driver marked the trip complete and the group confirmed they arrived." }),
-        h("div", { class: "actions", style: "margin:0" }, h("button", { type: "button", class: "btn btn-go btn-sm", onclick: act(r, { payStatus: "released", releasedAt: Date.now() }) }, "I've paid the driver"))])), "Nothing to pay out."),
-      ...section("Problems and refunds", problems.map((r) => card(r, [head(r),
-        h("div", { class: "notes", text: r.issueStatus === "open" ? "Issue reported by the " + (r.issueBy || "passenger") + ". See Issues below." : r.status === "cancelled" ? "The group cancelled after a driver accepted." : "" }),
-        h("div", { class: "actions", style: "margin:0" },
-          r.payMode === "card" ? h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: act(r, { payStatus: "refund_due", refundDue: heldOf(r) }) }, "Refund " + money(heldOf(r)) + " to their card")
-          : r.payMode === "wallet" ? h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: refundToWallet(r) }, "Refund " + money(r.fare) + " to their wallet")
-            : h("button", { type: "button", class: "btn btn-primary btn-sm", onclick: act(r, { payStatus: "refunded", refundedAt: Date.now() }) }, "I've refunded the group"),
-          r.driverId ? h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: act(r, { payStatus: "released", releasedAt: Date.now() }) }, "I've paid the driver") : null)])), "No problems."),
-      ...section("Refunds to make in PayFast", cardRefunds.map(refundRow), "No card refunds to make."),
-      ...(cardUnpaid.length ? section("Card trips waiting for PayFast", cardUnpaid.map(unpaidRow), "") : []),
-      ...section("Held, trip not finished yet", waiting.map((r) => card(r, [head(r, h("span", { text: STATUS[r.status] ? STATUS[r.status].label : r.status }))])), "Nothing held."));
+    $("admin-payments").replaceChildren(...section("Refunds that need attention", failed.map(failedRow)), ...section("Card trips not paid after 30 minutes", stuck.map(stuckRow)),
+      ...(failed.length || stuck.length ? [] : [empty("Nothing needs attention", "Card payments, refunds and price changes are handled automatically.")]));
   }
 
   // ---- Issues ----
+  // Refund part or all of a card trip straight back to the passenger through PayFast.
+  function cardRefundForm(r) {
+    if (!fns) return null;
+    const room = round2((Number(r.amountPaid) || 0) - (Number(r.refunded) || 0) - (Number(r.refundDue) || 0));
+    if (!(room > 0)) return Number(r.refunded) > 0 ? h("p", { class: "hint", style: "margin:0", text: money(r.refunded) + " already refunded to the passenger." }) : null;
+    const amt = keep(h("input", { type: "number", inputmode: "numeric", min: "1", max: String(room), placeholder: "Amount (R)", "aria-label": "Amount to refund to the passenger" }), "pfrefund-" + r.id);
+    const msg = h("span", { class: "form-msg" });
+    const go = h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: async () => {
+      const v = round2(Number(amt.value) || 0);
+      if (!(v > 0 && v <= room)) { amt.focus(); msg.className = "form-msg err"; msg.textContent = "Up to " + money(room) + "."; return; }
+      go.disabled = true; msg.className = "form-msg"; msg.textContent = "Refunding…";
+      try {
+        const res = await fns.httpsCallable("ownerRefund")({ tripId: r.id, amount: v, reason: "Refund after a reported problem" });
+        const d = res.data || {};
+        msg.className = "form-msg " + (d.refunded > 0 ? "ok" : "err");
+        msg.textContent = d.refunded > 0 ? money(d.refunded) + " refunded through PayFast." : d.needBank ? "The passenger paid by EFT: they'll be asked for their bank details." : (d.error || "That didn't work.");
+        amt.value = ""; clearDraft("pfrefund-" + r.id);
+      } catch (e) { console.warn(e); msg.className = "form-msg err"; msg.textContent = (e && e.message) || "That didn't work."; }
+      go.disabled = false;
+    } }, "Refund to the passenger");
+    return h("div", { class: "trip-actions" }, amt, go, msg);
+  }
   // Goodwill credit or partial refund straight into the passenger's wallet.
   function creditForm(r) {
     if (!r.requesterId) return null;
@@ -4272,7 +4341,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
           h("span", { text: "Reported by the " + (r.issueBy || "passenger") + " " + (r.issueAt ? ago(r.issueAt) : "") }), h("span", { text: (r.contactName || "") + (r.driverName ? " · driver " + r.driverName : "") }))),
           h("span", { class: "pill " + (resolved ? "done" : "cancel"), text: resolved ? "Resolved" : "Open" })),
         threadEl(r.id, "owner"),
-        resolved ? null : creditForm(r),
+        resolved ? null : (r.payMode === "card" ? cardRefundForm(r) : creditForm(r)),
         resolved ? null : h("div", { style: "display:flex;flex-direction:column;gap:6px" }, ta, h("div", { class: "trip-actions" }, to, reply,
           h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: async (e) => { e.currentTarget.disabled = true; try { await store.update(r.id, { issueStatus: "resolved", resolvedAt: Date.now() }); } catch (err) { e.currentTarget.disabled = false; } } }, "Mark resolved"), msg)),
         h("p", { class: "hint", style: "margin:0", text: r.payStatus === "held" ? "Payment of " + money(r.fare) + " is on hold. Refund or pay out under Passenger payments once you've decided." : "" }));
@@ -4357,30 +4426,6 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     }) : [empty("No top-ups waiting", "When a passenger says they've sent money, it shows here straight away.")]));
   }
 
-  async function adminDecide(btn, r, decision) {
-    btn.disabled = true;
-    try {
-      const db = store.db, batch = db.batch(), now = Date.now();
-      batch.update(db.doc("requests/" + r.id), { commissionDecision: decision, updatedAt: now });
-      if (decision === "refunded" && r.driverId) batch.update(db.doc("drivers/" + r.driverId), { credit: firebase.firestore.FieldValue.increment(r.commission), updatedAt: now });
-      await batch.commit();
-    } catch (e) { console.warn(e); btn.disabled = false; btn.textContent = "Try again"; }
-  }
-  $("admin-topup").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const msg = $("admin-topup-msg"); msg.className = "form-msg";
-    const driverId = $("a-driver").value, amount = Math.round(Number($("a-amount").value) || 0), ref = $("a-ref").value.trim();
-    if (!driverId || amount <= 0) { msg.classList.add("err"); msg.textContent = "Choose a driver and enter an amount."; return; }
-    const d = admin.drivers.find((x) => x.id === driverId);
-    try {
-      const db = store.db, batch = db.batch(), now = Date.now();
-      batch.update(db.doc("drivers/" + driverId), { credit: firebase.firestore.FieldValue.increment(amount), updatedAt: now });
-      batch.set(db.collection("topups").doc(), { driverId, amount, ref, at: now, by: store.me });
-      await batch.commit();
-      msg.classList.add("ok"); msg.textContent = "Added " + money(amount) + " for " + ((d && d.name) || "the driver") + ".";
-      $("a-amount").value = ""; $("a-ref").value = "";
-    } catch (err) { console.warn(err); msg.classList.add("err"); msg.textContent = "That didn't save. Check that you're signed in as an owner."; }
-  });
 
   /* ---------- Driver profile and vetting ---------- */
   const DOC_KINDS = ["idCopy", "licence", "prdp"];
@@ -4516,7 +4561,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     if (refCode && refCode === ((account && account.code) || codeFor(store.me))) miss.push("someone else's referral code (not your own)");
     if (miss.length) { msg.classList.add("err"); msg.textContent = "Please add " + miss.join(", ") + "."; return; }
 
-    if (store.mode === "db" && !isPermanent()) { openAuth("Sign in so your driver profile, approval and credit stay with you, even on a new phone."); return; }
+    if (store.mode === "db" && !isPermanent()) { openAuth("Sign in so your driver profile, approval and payouts stay with you, even on a new phone."); return; }
     const prev = account || driver || {};
     const identityChanged = !prev.vetting || prev.vetting !== "approved" || IDENTITY.some((k) => String(prev[k] ?? "") !== String(f[k] ?? ""))
       || !!(newFiles.photo || newFiles.vehiclePhoto || DOC_KINDS.some((k) => newFiles[k]));
@@ -4582,7 +4627,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     const dlg = $("auth-dialog"), signed = isPermanent();
     $("auth-signed-in").hidden = !signed; $("auth-forms").hidden = signed;
     $("auth-title").textContent = signed ? "Your account" : "Sign in to Siyahamba";
-    $("auth-reason").textContent = signed ? "This account works on any phone. Sign in with it on a new device to get everything back." : (reason || "Your account works on any phone. Your trips, driver profile and credit stay with you.");
+    $("auth-reason").textContent = signed ? "This account works on any phone. Sign in with it on a new device to get everything back." : (reason || "Your account works on any phone. Your trips, driver profile and payouts stay with you.");
     if (signed) { $("auth-who").textContent = "Signed in as " + (store.user.email || store.user.displayName || "your account") + "."; loadDeletion(); }
     $("auth-msg").className = "form-msg"; $("auth-msg").textContent = "";
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
@@ -4618,7 +4663,7 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
   function closeAuth() { const dlg = $("auth-dialog"); if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); }
   $("auth-close").addEventListener("click", closeAuth);
   $("account-btn").addEventListener("click", () => openAuth());
-  $("driver-signin-btn").addEventListener("click", () => openAuth("Sign in so your driver profile, approval and credit stay with you, even on a new phone."));
+  $("driver-signin-btn").addEventListener("click", () => openAuth("Sign in so your driver profile, approval and payouts stay with you, even on a new phone."));
 
   function authError(e) {
     const c = e && e.code || "";
@@ -4720,7 +4765,8 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     store.db.collection("sos").orderBy("at", "desc").limit(30).onSnapshot((snap) => { sosAlerts = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderSOS(); }, (e) => console.warn(e));
     $("admin-gate").hidden = true; $("admin-body").hidden = false;
     store.db.collection("drivers").onSnapshot((snap) => { admin.drivers = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderAdmin(); }, (e) => console.warn(e));
-    store.db.collection("topups").orderBy("at", "desc").limit(50).onSnapshot((snap) => { admin.topups = snap.docs.map((d) => d.data()); renderAdmin(); }, (e) => console.warn(e));
+    store.db.collection("payouts").onSnapshot((snap) => { payoutsAll = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderAdmin(); render(); }, (e) => console.warn(e));
+    store.db.collection("payoutBonuses").onSnapshot((snap) => { bonusesAll = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderAdmin(); render(); }, (e) => console.warn(e));
     renderAdmin();
   }
   $("admin-signin").addEventListener("click", () => openAuth("Sign in with the Google account or email you use as the Siyahamba owner."));
@@ -4815,9 +4861,11 @@ body.tabbed .now-strip { max-width: 760px; margin-inline: auto; }
     db.doc("ratingStats/" + store.me).onSnapshot((s) => {
       statsCache[store.me] = s.exists ? s.data() : { sum: 0, count: 0 }; showProfile(); render();
     }, (e) => console.warn(e));
-    db.collection("topups").where("driverId", "==", store.me).onSnapshot((snap) => {
-      myTopups = snap.docs.map((d) => d.data()); renderCredit();
-    }, (e) => console.warn(e));
+    if (isPermanent()) {
+      const mine = (list, extra) => list.filter((x) => x.driverId !== store.me).concat(extra);
+      db.collection("payouts").where("driverId", "==", store.me).onSnapshot((snap) => { payoutsAll = mine(payoutsAll, snap.docs.map((d) => ({ id: d.id, ...d.data() }))); render(); }, (e) => console.warn(e));
+      db.collection("payoutBonuses").where("driverId", "==", store.me).onSnapshot((snap) => { bonusesAll = mine(bonusesAll, snap.docs.map((d) => ({ id: d.id, ...d.data() }))); render(); }, (e) => console.warn(e));
+    }
     await adminGate("db");
     if (!isPermanent()) myProfile = safeLS.get("siyahamba.emergency") || {};
     else if (!myProfile.name && !myProfile.emergencyName) { try { const pr = await db.doc("profiles/" + store.me).get(); if (pr.exists) myProfile = pr.data(); } catch (e) { console.warn(e); } }

@@ -1,9 +1,15 @@
 // Siyahamba card payments with PayFast.
 //
-// payfastStart:  the app asks for a payment form for a trip (or for the difference on a driver's
-//                higher price). We sign it here, because the PayFast passphrase must stay secret.
-// payfastNotify: PayFast tells us a payment went through (its "ITN"). We check it really came from
-//                PayFast and is for the right amount, then mark the trip as paid so drivers can see it.
+// payfastStart:     the app asks for a payment form for a trip (or for the difference on a driver's
+//                   higher price). We sign it here, because the PayFast passphrase must stay secret.
+// payfastNotify:    PayFast tells us a payment went through (its "ITN"). We check it really came from
+//                   PayFast and is for the right amount, then mark the trip paid so drivers see it.
+//                   PayFast's fee for the payment is recorded on the trip (drivers' payouts cover it).
+// tripCancel:       a passenger cancels a card trip; it's refunded through PayFast automatically.
+// tripChoosePrice:  a passenger takes a driver's price (or goes back to the original); any money
+//                   over the new price is refunded automatically.
+// tripRefundBank:   for instant-EFT payments PayFast refunds to a bank account: the passenger gives it.
+// ownerRefund:      an owner refunds part or all of a trip (for example after a problem).
 //
 // Settings (see PAYMENTS.md): PAYFAST_MERCHANT_ID, PAYFAST_MERCHANT_KEY, PAYFAST_SANDBOX, APP_URL,
 // and the secret PAYFAST_PASSPHRASE.
@@ -12,6 +18,7 @@ const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https")
 const { defineString, defineSecret } = require("firebase-functions/params");
 const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
+const { FieldValue } = require("firebase-admin/firestore");
 const crypto = require("crypto");
 
 admin.initializeApp();
@@ -25,6 +32,7 @@ const APP_URL = defineString("APP_URL", { default: "https://sbugzoh2.github.io/S
 // Only for automated tests. Leave empty in real use.
 const VALIDATE_URL = defineString("PAYFAST_VALIDATE_URL", { default: "" });
 const NOTIFY_URL = defineString("PAYFAST_NOTIFY_URL", { default: "" });
+const API_URL = defineString("PAYFAST_API_URL", { default: "" });
 const PASSPHRASE = defineSecret("PAYFAST_PASSPHRASE");
 
 const sandbox = () => String(SANDBOX.value()).toLowerCase() !== "false";
@@ -130,6 +138,9 @@ exports.payfastNotify = onRequest({ region: REGION, secrets: [PASSPHRASE] }, asy
       const p = pay.data();
       if (p.status === "complete") return;   // PayFast can send the same ITN twice.
       const paid = Number(data.amount_gross);
+      const fee = round2(Math.abs(Number(data.amount_fee) || 0));
+      const payEntry = { id: data.pf_payment_id || "", amount: paid, fee, at: Date.now() };
+      const feeFields = { pfFee: FieldValue.increment(fee), pfPayments: FieldValue.arrayUnion(payEntry) };
       const record = { pfPaymentId: data.pf_payment_id || "", pfStatus: data.payment_status || "", amountGross: paid, itnAt: Date.now() };
       if (data.payment_status !== "COMPLETE") { tx.set(payRef, { ...record, status: String(data.payment_status || "unknown").toLowerCase() }, { merge: true }); return; }
       if (Math.abs(paid - p.amount) > 0.01) { tx.set(payRef, { ...record, status: "amount_mismatch" }, { merge: true }); logger.error("Paid amount differs", data.m_payment_id, paid, p.amount); return; }
@@ -139,10 +150,10 @@ exports.payfastNotify = onRequest({ region: REGION, secrets: [PASSPHRASE] }, asy
       const t = ts.data(), now = Date.now();
       if (p.kind === "trip") {
         if (t.status === "unpaid") {
-          tx.update(tripRef, { status: "open", payStatus: "held", amountPaid: paid, paidAt: now, heldAt: now, pfPaymentId: record.pfPaymentId, updatedAt: now });
+          tx.update(tripRef, { status: "open", payStatus: "held", amountPaid: paid, paidAt: now, heldAt: now, pfPaymentId: record.pfPaymentId, ...feeFields, updatedAt: now });
         } else {
           // Paid after the trip was cancelled: refund it.
-          tx.update(tripRef, { amountPaid: (Number(t.amountPaid) || 0) + paid, refundDue: (Number(t.refundDue) || 0) + paid, pfPaymentId: record.pfPaymentId, updatedAt: now,
+          tx.update(tripRef, { amountPaid: (Number(t.amountPaid) || 0) + paid, refundDue: (Number(t.refundDue) || 0) + paid, pfPaymentId: record.pfPaymentId, ...feeFields, updatedAt: now,
             ...(t.status === "cancelled" ? { payStatus: "refund_due" } : {}) });
         }
       } else if (p.kind === "offer") {
@@ -154,20 +165,213 @@ exports.payfastNotify = onRequest({ region: REGION, secrets: [PASSPHRASE] }, asy
           && Math.abs(held + paid - offerAmount) < 0.01;
         if (stillValid) {
           tx.update(tripRef, { fare: offerAmount, offerTo: p.offerDriver, offerAt: now, originalFare: t.originalFare || t.fare,
-            amountPaid: Number(t.amountPaid || t.fare) + paid, refundDue: 0, updatedAt: now });
+            amountPaid: Number(t.amountPaid || t.fare) + paid, ...feeFields, updatedAt: now });
         } else {
-          tx.update(tripRef, { amountPaid: Number(t.amountPaid || t.fare) + paid, refundDue: (Number(t.refundDue) || 0) + paid, updatedAt: now });
+          tx.update(tripRef, { amountPaid: Number(t.amountPaid || t.fare) + paid, refundDue: (Number(t.refundDue) || 0) + paid, ...feeFields, updatedAt: now });
         }
       }
       tx.set(payRef, { ...record, status: "complete" }, { merge: true });
     });
     logger.info("ITN processed", data.m_payment_id, data.payment_status);
     reply(200, "OK");
+    // A payment that arrived after the trip was cancelled (or for an offer that's gone) is refunded straight away.
+    const tripId = String(data.m_payment_id || "").split("__")[0];
+    if (tripId) {
+      const after = await db.doc("requests/" + tripId).get();
+      if (after.exists && Number(after.data().refundDue) > 0) await refundDue(tripId, "Payment for a trip that was already cancelled or changed").catch((e) => logger.error("Late refund", e));
+    }
   } catch (e) {
     logger.error("ITN failed", e);
     reply(500, "Try again");
   }
 });
 
+// ---------- Refunds through the PayFast API ----------
+const round2 = (n) => Math.round(Number(n) * 100) / 100;
+// "2026-12-01T14:05:09+02:00" (South African time, as PayFast expects).
+function sastTimestamp() {
+  const d = new Date(Date.now() + 2 * 3600e3), z = (n) => String(n).padStart(2, "0");
+  return d.getUTCFullYear() + "-" + z(d.getUTCMonth() + 1) + "-" + z(d.getUTCDate()) + "T" + z(d.getUTCHours()) + ":" + z(d.getUTCMinutes()) + ":" + z(d.getUTCSeconds()) + "+02:00";
+}
+// API signature: every header and body value plus the passphrase, sorted by name, url-encoded, MD5.
+function apiSignature(values, passphrase) {
+  const all = { ...values, passphrase };
+  const str = Object.keys(all).filter((k) => all[k] !== undefined && all[k] !== null && String(all[k]) !== "").sort()
+    .map((k) => k + "=" + pfEncode(all[k])).join("&");
+  return crypto.createHash("md5").update(str).digest("hex");
+}
+async function payfastApi(method, path, body) {
+  const headers = { "merchant-id": MERCHANT_ID.value(), version: "v1", timestamp: sastTimestamp() };
+  headers.signature = apiSignature({ ...headers, ...(body || {}) }, PASSPHRASE.value());
+  const url = (API_URL.value() || "https://api.payfast.co.za") + path + (sandbox() ? "?testing=true" : "");
+  const opts = { method, headers: { ...headers } };
+  if (body) { opts.headers["Content-Type"] = "application/x-www-form-urlencoded"; opts.body = Object.entries(body).map(([k, v]) => k + "=" + pfEncode(v)).join("&"); }
+  const res = await fetch(url, opts);
+  const text = await res.text();
+  let json = null; try { json = JSON.parse(text); } catch (e) { json = { raw: text.slice(0, 300) }; }
+  return { ok: res.ok, status: res.status, json };
+}
+// The query answer may come on its own or wrapped in { data: { response: … } }.
+const unwrap = (j) => (j && j.data && j.data.response && typeof j.data.response === "object" ? j.data.response : j) || {};
+const tripPayments = (t) => Array.isArray(t.pfPayments) && t.pfPayments.length ? t.pfPayments
+  : t.pfPaymentId && t.pfPaymentId !== "checked by owner" ? [{ id: t.pfPaymentId, amount: Number(t.amountPaid) || Number(t.fare) || 0 }] : [];
+
+// Refunds what the trip has marked as due (refundDue), newest payment first. Safe to call again:
+// a short lock stops two refunds running at once, and PayFast's "available for refund" stops over-refunding.
+async function refundDue(tripId, reason, bank) {
+  const tRef = db.doc("requests/" + tripId);
+  const locked = await db.runTransaction(async (tx) => {
+    const s = await tx.get(tRef); if (!s.exists) return null;
+    const t = s.data();
+    if (!(Number(t.refundDue) > 0)) return null;
+    if (t.refundBusy && Date.now() - t.refundBusy < 120000) return null;
+    tx.update(tRef, { refundBusy: Date.now() });
+    return t;
+  });
+  if (!locked) return { refunded: 0 };
+  let left = round2(locked.refundDue), error = null, needBank = null;
+  const done = [];
+  try {
+    const pays = tripPayments(locked).slice().reverse();
+    if (!pays.length) error = "There's no PayFast payment on this trip to refund.";
+    for (const p of pays) {
+      if (left <= 0 || error || needBank) break;
+      const q = await payfastApi("GET", "/refunds/query/" + encodeURIComponent(p.id));
+      if (!q.ok) { error = "PayFast refund check failed (" + q.status + ")."; logger.error("Refund query failed", tripId, p.id, q.status, q.json); break; }
+      const info = unwrap(q.json);
+      const avail = round2((Number(info.amount_available_for_refund) || 0) / 100), original = round2((Number(info.amount_original) || 0) / 100);
+      if (info.status === "NOT_AVAILABLE") { error = (info.errors || []).join(" ") || "PayFast can't refund this payment automatically."; break; }
+      if (info.status !== "REFUNDABLE" || !(avail > 0)) continue;   // already fully refunded
+      const part = round2(Math.min(left, avail));
+      const whole = part >= avail - 0.005 && avail >= original - 0.005;
+      const method = ((whole ? info.refund_full : info.refund_partial) || {}).method || "NOT_AVAILABLE";
+      if (method === "NOT_AVAILABLE") { error = (info.errors || []).join(" ") || "PayFast can't refund this payment automatically."; break; }
+      if (method === "BANK_PAYOUT" && !bank) { needBank = (info.bank_names || []).filter((b) => b && b.bank_name).map((b) => ({ value: b.bank_name, label: b.label || b.bank_name })); break; }
+      const body = { amount: String(Math.round(part * 100)), reason: String(reason || "Siyahamba trip refund").slice(0, 255).padEnd(3, "."), notify_buyer: "1", notify_merchant: "0" };
+      if (method === "BANK_PAYOUT") Object.assign(body, { bank_account_holder: bank.holder, bank_name: bank.bankName, bank_branch_code: bank.branch, bank_account_number: bank.account, bank_account_type: bank.type });
+      const r = await payfastApi("POST", "/refunds/" + encodeURIComponent(p.id), body);
+      const accepted = r.ok && r.json && (r.json.status === "success" || (r.json.data && r.json.data.response === true));
+      if (!accepted) { error = (r.json && r.json.data && r.json.data.message) || "PayFast didn't accept the refund (" + r.status + ")."; logger.error("Refund failed", tripId, p.id, r.status, r.json); break; }
+      done.push({ pf: p.id, amount: part, method, at: Date.now() });
+      left = round2(left - part);
+    }
+  } catch (e) {
+    logger.error("Refund error", tripId, e);
+    error = "Couldn't reach PayFast to refund. It will be tried again.";
+  }
+  const total = round2(done.reduce((t, d) => t + d.amount, 0));
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(tRef); const t = s.data();
+    const due = Math.max(0, round2((Number(t.refundDue) || 0) - total));
+    const patch = { refundBusy: FieldValue.delete(), refundDue: due, updatedAt: Date.now(),
+      refundError: due > 0 && error ? error : FieldValue.delete(),
+      refundNeedsBank: due > 0 && needBank ? true : FieldValue.delete(),
+      refundBankNames: due > 0 && needBank ? needBank : FieldValue.delete() };
+    if (total > 0) {
+      patch.refunded = round2((Number(t.refunded) || 0) + total);
+      patch.refundedAt = Date.now();
+      patch.refunds = FieldValue.arrayUnion(...done);
+      if (t.status === "cancelled" && due === 0) patch.payStatus = "refunded";
+    }
+    tx.update(tRef, patch);
+  });
+  return { refunded: total, needBank: !!needBank, error: total > 0 && !error ? null : error };
+}
+
+function signedIn(req) {
+  if (!req.auth || req.auth.token.firebase.sign_in_provider === "anonymous") throw new HttpsError("unauthenticated", "Sign in first.");
+  return req.auth.uid;
+}
+function tripIdOf(req) {
+  const id = String((req.data && req.data.tripId) || "");
+  if (!/^[A-Za-z0-9_-]{5,60}$/.test(id)) throw new HttpsError("invalid-argument", "Unknown trip.");
+  return id;
+}
+const heldOf = (t) => round2((Number(t.amountPaid) || 0) - (Number(t.refunded) || 0));
+
+// ---------- A passenger cancels a card trip ----------
+// Free until the driver says they're on their way: the full amount goes back automatically.
+exports.tripCancel = onCall({ region: REGION, secrets: [PASSPHRASE] }, async (req) => {
+  const uid = signedIn(req), tripId = tripIdOf(req), tRef = db.doc("requests/" + tripId);
+  const outcome = await db.runTransaction(async (tx) => {
+    const s = await tx.get(tRef);
+    if (!s.exists) throw new HttpsError("not-found", "Unknown trip.");
+    const t = s.data();
+    if (t.requesterId !== uid) throw new HttpsError("permission-denied", "This isn't your trip.");
+    if (t.payMode !== "card") throw new HttpsError("failed-precondition", "This trip isn't paid by card.");
+    if (t.status === "cancelled") return "already";
+    if (!["unpaid", "open", "accepted"].includes(t.status)) throw new HttpsError("failed-precondition", "Your driver is already on the way, so the trip can't be cancelled here. Use Report a problem on the trip.");
+    const now = Date.now(), held = t.status === "unpaid" ? 0 : heldOf(t);
+    tx.update(tRef, { status: "cancelled", cancelledAt: now, cancelledBy: "passenger", updatedAt: now,
+      ...(held > 0 ? { payStatus: "refund_due", refundDue: held } : {}) });
+    return held > 0 ? "refund" : "none";
+  });
+  if (outcome !== "refund") return { cancelled: true, refunded: 0 };
+  const r = await refundDue(tripId, "Trip cancelled before the driver set off");
+  return { cancelled: true, ...r };
+});
+
+// ---------- A passenger takes a driver's price, or goes back to the original ----------
+exports.tripChoosePrice = onCall({ region: REGION, secrets: [PASSPHRASE] }, async (req) => {
+  const uid = signedIn(req), tripId = tripIdOf(req), tRef = db.doc("requests/" + tripId);
+  const driverId = String((req.data && req.data.driverId) || "");
+  const outcome = await db.runTransaction(async (tx) => {
+    const s = await tx.get(tRef);
+    if (!s.exists) throw new HttpsError("not-found", "Unknown trip.");
+    const t = s.data();
+    if (t.requesterId !== uid) throw new HttpsError("permission-denied", "This isn't your trip.");
+    if (t.payMode !== "card" || t.status !== "open" || t.payStatus !== "held") throw new HttpsError("failed-precondition", "This trip can't change price now.");
+    let target;
+    if (driverId) {
+      const off = await tx.get(db.doc("requests/" + tripId + "/offers/" + driverId));
+      if (!off.exists) throw new HttpsError("not-found", "That offer is no longer there.");
+      target = round2(off.data().amount);
+    } else {
+      if (!t.originalFare) return { same: true };
+      target = round2(t.originalFare);
+    }
+    const held = heldOf(t);
+    if (target > held + 0.005) return { needPayment: true, amount: round2(target - held) };
+    const now = Date.now();
+    tx.update(tRef, { fare: target, offerTo: driverId, offerAt: now, originalFare: t.originalFare || t.fare, refundDue: round2(held - target), updatedAt: now });
+    return { changed: true, refund: round2(held - target) };
+  });
+  if (!outcome.changed || !(outcome.refund > 0)) return outcome;
+  const r = await refundDue(tripId, "Lower price chosen for the trip");
+  return { ...outcome, ...r };
+});
+
+// ---------- Instant EFT refunds: the passenger gives a bank account ----------
+const ACCOUNT_TYPES = ["current", "savings"];
+exports.tripRefundBank = onCall({ region: REGION, secrets: [PASSPHRASE] }, async (req) => {
+  const uid = signedIn(req), tripId = tripIdOf(req);
+  const t = (await db.doc("requests/" + tripId).get()).data();
+  if (!t || t.requesterId !== uid) throw new HttpsError("permission-denied", "This isn't your trip.");
+  if (!(Number(t.refundDue) > 0)) return { refunded: 0 };
+  const d = req.data || {};
+  const bank = { holder: String(d.holder || "").trim().slice(0, 100), bankName: String(d.bankName || "").trim(), branch: String(d.branch || "").replace(/\D/g, ""),
+    account: String(d.account || "").replace(/\D/g, ""), type: String(d.type || "").toLowerCase() };
+  const names = (t.refundBankNames || []).map((b) => b.value);
+  if (bank.holder.length < 2 || !bank.bankName || (names.length && !names.includes(bank.bankName)) || !/^\d{4,6}$/.test(bank.branch) || !/^\d{5,12}$/.test(bank.account) || !ACCOUNT_TYPES.includes(bank.type))
+    throw new HttpsError("invalid-argument", "Check the bank details: account holder, bank, branch code (up to 6 digits), account number (up to 12 digits) and account type.");
+  return refundDue(tripId, "Siyahamba trip refund", bank);   // The bank details are passed to PayFast only, never stored.
+});
+
+// ---------- An owner refunds a trip (for example after a problem) ----------
+exports.ownerRefund = onCall({ region: REGION, secrets: [PASSPHRASE] }, async (req) => {
+  const uid = signedIn(req), tripId = tripIdOf(req), tRef = db.doc("requests/" + tripId);
+  if (!(await db.doc("admins/" + uid).get()).exists) throw new HttpsError("permission-denied", "Owners only.");
+  if (req.data && req.data.retry) return refundDue(tripId, "Siyahamba trip refund");   // try a failed refund again
+  const amount = round2((req.data && req.data.amount) || 0);
+  await db.runTransaction(async (tx) => {
+    const s = await tx.get(tRef); if (!s.exists) throw new HttpsError("not-found", "Unknown trip.");
+    const t = s.data(), room = round2(heldOf(t) - (Number(t.refundDue) || 0));
+    if (t.payMode !== "card") throw new HttpsError("failed-precondition", "Only card trips are refunded through PayFast.");
+    if (!(amount > 0) || amount > room + 0.005) throw new HttpsError("invalid-argument", "You can refund up to R" + room.toFixed(2) + " on this trip.");
+    tx.update(tRef, { refundDue: round2((Number(t.refundDue) || 0) + amount), refundBy: uid, updatedAt: Date.now() });
+  });
+  return refundDue(tripId, String((req.data && req.data.reason) || "Refund from Siyahamba").slice(0, 200));
+});
+
 // For tests.
-exports._test = { pfEncode, paramString, signature, itnParamString, itnSignatureOk };
+exports._test = { pfEncode, paramString, signature, itnParamString, itnSignatureOk, apiSignature, sastTimestamp };

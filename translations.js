@@ -1250,6 +1250,69 @@ window.SIYAHAMBA_I18N = {
       "st": "E kgutliseditswe kareteng ya hao",
       "tn": "E busediwa mo karateng ya gago",
       "af": "Terugbetaal na jou kaart"
+    },
+    "Payouts": {
+      "zu": "Izinkokhelo",
+      "xh": "Iintlawulo",
+      "st": "Ditefo",
+      "tn": "Dituelo",
+      "af": "Uitbetalings"
+    },
+    "My payouts": {
+      "zu": "Izinkokhelo zami",
+      "xh": "Iintlawulo zam",
+      "st": "Ditefo tsa ka",
+      "tn": "Dituelo tsa me",
+      "af": "My uitbetalings"
+    },
+    "Paid every Tuesday": {
+      "zu": "Kukhokhwa njalo ngoLwesibili",
+      "xh": "Kuhlawulwa rhoqo ngoLwesibini",
+      "st": "Ho lefuwa Labobedi le leng le le leng",
+      "tn": "Go duelwa Labobedi lengwe le lengwe",
+      "af": "Elke Dinsdag betaal"
+    },
+    "Next payout": {
+      "zu": "Inkokhelo elandelayo",
+      "xh": "Intlawulo elandelayo",
+      "st": "Tefo e latelang",
+      "tn": "Tuelo e e latelang",
+      "af": "Volgende uitbetaling"
+    },
+    "Owed to you": {
+      "zu": "Okukweletwa wena",
+      "xh": "Obatyalwa wena",
+      "st": "Seo o se kolotwang",
+      "tn": "Se o se kolotwang",
+      "af": "Aan jou verskuldig"
+    },
+    "Paid to you": {
+      "zu": "Okukhokhelwe wena",
+      "xh": "Ohlawulwe wena",
+      "st": "Se o se lefilweng",
+      "tn": "Se o se duetsweng",
+      "af": "Aan jou betaal"
+    },
+    "Driver payouts": {
+      "zu": "Izinkokhelo zabashayeli",
+      "xh": "Iintlawulo zabaqhubi",
+      "st": "Ditefo tsa bakganni",
+      "tn": "Dituelo tsa bakgweetsi",
+      "af": "Bestuurders se uitbetalings"
+    },
+    "Payments that need attention": {
+      "zu": "Izinkokhelo ezidinga ukunakwa",
+      "xh": "Iintlawulo ezifuna ingqwalasela",
+      "st": "Ditefo tse hlokang tlhokomelo",
+      "tn": "Dituelo tse di tlhokang tlhokomelo",
+      "af": "Betalings wat aandag nodig het"
+    },
+    "Trips this week": {
+      "zu": "Izinhambo zaleli sonto",
+      "xh": "Uhambo lwale veki",
+      "st": "Maeto a beke ena",
+      "tn": "Maeto a beke eno",
+      "af": "Ritte hierdie week"
     }
   }
 };

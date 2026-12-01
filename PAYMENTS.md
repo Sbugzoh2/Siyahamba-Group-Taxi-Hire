@@ -6,9 +6,14 @@ How it works:
 
 1. The passenger taps **Request taxi**. The trip is saved as **Waiting for payment**; drivers can't see it.
 2. The app takes them to PayFast's secure page. They pay by card or instant EFT, and PayFast sends them back to the app.
-3. PayFast tells Siyahamba's server that the payment went through. The server checks the message really came from PayFast and is for the right amount, then marks the trip **paid**. Drivers see it straight away.
-4. **Cancellations and lower prices** show on your owner dashboard under **Passenger payments → Refunds to make in PayFast**. You refund in PayFast, then tap **I've refunded**.
-5. **Driver payouts** work as before: once the group confirms they arrived, the trip shows under **Ready to pay the driver**.
+3. PayFast tells Siyahamba's server the payment went through. The server checks it really came from PayFast and is for the right amount, marks the trip **paid** and records PayFast's fee. Drivers (all, or nearby) see it straight away.
+4. **Cancellations and lower driver prices are refunded automatically** through PayFast's refund system. Card payments go back to the card. For instant EFT payments, the passenger is asked for a bank account in the app, and the refund goes there. Passengers can cancel free of charge until the driver says they're on their way.
+5. **Drivers are paid weekly.** All trips completed from Sunday to Saturday are paid on the Tuesday after. Each payout is the fares, less Siyahamba's 10% and PayFast's fees. Drivers never pay anything upfront; there's no driver credit any more.
+
+What's left for you to do by hand:
+
+- **Every Tuesday:** open the owner dashboard, then **Driver payouts**. Each driver's line shows their bank details, trips, fares, Siyahamba's 10%, PayFast's fees and the payout. Pay each driver from your bank account, then tap **Paid** (or **All paid**).
+- **Rarely:** if PayFast refuses a refund (for example, a payment that's too new to refund), it shows under **Payments that need attention** with the reason, and a **Try the refund again** button.
 
 The server part is in the `functions` folder. It runs on Firebase, which needs the pay-as-you-go **Blaze** plan. At Siyahamba's size it should stay within Firebase's free monthly allowance.
 
@@ -91,6 +96,22 @@ Commit. Then open the app and book a trip:
 - Tapping **Request taxi** takes you to PayFast. In the sandbox, complete the payment with the test options PayFast shows.
 - Back in the app, the trip changes from **Waiting for payment** to **Waiting for a driver** within a few seconds.
 
+## Updating the payment code later
+
+When an update changes the `functions` folder or `firestore.rules`, upload the files to GitHub, then in Cloud Shell:
+
+```bash
+cd ~/Siyahamba-Group-Taxi-Hire
+```
+
+```bash
+git pull
+```
+
+```bash
+npx firebase-tools@latest deploy --only functions,firestore:rules --project siyahamba-group-taxi
+```
+
 ## Step 5: Go live
 
 When the sandbox test works, switch to your real PayFast account. In Cloud Shell:
@@ -126,9 +147,9 @@ Then make a small real booking to check, and refund it in PayFast.
 
 ## Day to day
 
-- **Refunds:** owner dashboard → **Passenger payments → Refunds to make in PayFast**. Each refund shows the amount and the PayFast reference. In PayFast, open **Transactions**, find the payment and choose **Refund**. Then tap **I've refunded R… in PayFast** in Siyahamba.
-- **Driver payouts:** PayFast pays the money into your bank account. Pay drivers from there when a trip shows under **Ready to pay the driver**, as before.
-- **PayFast fees:** PayFast takes a fee from each payment before paying you out. Check their current pricing. Siyahamba's prices don't add it on, so it comes out of your 10%. If you'd like passengers to cover it, I can add a small booking fee.
+- **Refunds:** automatic. Cancelling (before the driver is on the way) or choosing a lower driver price refunds the passenger through PayFast. You can also refund part of a trip from **Issues** on the owner dashboard, with **Refund to the passenger**.
+- **Driver payouts:** every Tuesday, under **Driver payouts** on the owner dashboard (trips from Sunday to Saturday). PayFast pays the trip money into your bank; you pay each driver their payout from there.
+- **Fees:** Siyahamba keeps 10% of each completed trip. PayFast's fee for each payment is taken from the driver's payout, not from your 10%. If a trip is cancelled and refunded, PayFast usually keeps its fee, and that one comes from your account.
 - **Wallets:** passengers can no longer top up a wallet. Any money already in a wallet (refunds or credit you gave) can still pay for a trip, and the app offers it at booking when there's money in it.
 
 ## If something goes wrong

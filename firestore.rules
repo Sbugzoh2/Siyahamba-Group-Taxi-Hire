@@ -70,33 +70,28 @@ service cloud.firestore {
         return resource.data.get('payMode', '') != 'wallet'
           || getAfter(walletDoc(uid())).data.balance == get(walletDoc(uid())).data.balance + by;
       }
-      // Before payment: just cancel. Before a driver accepts: the wallet gets the money back straight away,
-      // or a card payment is marked for refund (the owner refunds it in PayFast). After: the owner decides.
+      // Before payment: just cancel. A paid card trip is cancelled through the server, which refunds it
+      // through PayFast. Wallet trips: before a driver accepts, the wallet gets the money back straight away.
       function passengerCancels() {
         let mode = resource.data.get('payMode', '');
         return isPassenger() && request.resource.data.status == 'cancelled' && (
           (resource.data.status == 'unpaid' && changed().hasOnly(['status', 'updatedAt']))
-          || (resource.data.status == 'open' && mode == 'card'
-            && changed().hasOnly(['status', 'payStatus', 'refundDue', 'updatedAt'])
-            && request.resource.data.payStatus == 'refund_due'
-            && request.resource.data.refundDue == held())
           || (resource.data.status == 'open' && mode != 'card'
             && changed().hasOnly(['status', 'payStatus', 'refundedAt', 'updatedAt'])
             && (mode != 'wallet' || request.resource.data.payStatus == 'refunded')
             && walletAdjusted(resource.data.fare))
-          || (resource.data.status == 'accepted' && changed().hasOnly(['status', 'updatedAt'])));
+          || (resource.data.status == 'accepted' && mode != 'card' && changed().hasOnly(['status', 'updatedAt'])));
       }
       // Changing to a driver's price: a wallet pays or gets back the difference in the same write.
       // A card trip can only move to a price it has already paid for; anything left over is refunded
       // by the owner. A higher price is paid by card first, and the server applies it.
       // Money Siyahamba still holds for a card trip: paid, less anything already refunded.
       function held() { return resource.data.amountPaid - resource.data.get('refunded', 0); }
+      // Card trips change price through the server (it refunds or charges the difference).
       function priceChangeSettled() {
-        return resource.data.get('payMode', '') == 'card'
-          ? (request.resource.data.fare <= held()
-            && request.resource.data.refundDue == held() - request.resource.data.fare)
-          : (walletAdjusted(resource.data.fare - request.resource.data.fare)
-            && request.resource.data.get('refundDue', 0) == resource.data.get('refundDue', 0));
+        return resource.data.get('payMode', '') != 'card'
+          && walletAdjusted(resource.data.fare - request.resource.data.fare)
+          && request.resource.data.get('refundDue', 0) == resource.data.get('refundDue', 0);
       }
       // A passenger or the trip's driver reports a problem. The owner replies in the trip's messages.
       function raisesIssue() {
@@ -133,19 +128,19 @@ service cloud.firestore {
           && request.resource.data.passengerConfirmed == true
           && changed().hasOnly(['passengerConfirmed', 'updatedAt']);
       }
-      // Accepting a job: approved drivers only, paying exactly 10% from their own credit in the same write.
+      // Accepting a paid job: approved drivers only. Siyahamba's 10% is recorded on the trip and comes
+      // out of the driver's weekly payout (no credit needed).
       function driverAccepts() {
         return permanent()
           && resource.data.status == 'open'
+          && resource.data.get('payStatus', '') == 'held'
           && (resource.data.get('offerTo', '') == '' || resource.data.offerTo == uid())
           && request.resource.data.status == 'accepted'
           && request.resource.data.driverId == uid()
           && request.resource.data.commission == feeFor(resource.data.fare)
           && changed().hasOnly(['status', 'driverId', 'driverName', 'driverPhone', 'driverVehicle', 'driverReg', 'acceptedAt', 'commission', 'updatedAt'])
           && exists(driverDoc(uid()))
-          && get(driverDoc(uid())).data.get('vetting', '') == 'approved'
-          && getAfter(driverDoc(uid())).data.credit == get(driverDoc(uid())).data.credit - feeFor(resource.data.fare)
-          && getAfter(driverDoc(uid())).data.credit >= 0;
+          && get(driverDoc(uid())).data.get('vetting', '') == 'approved';
       }
 
       function driverMovesOn() {
@@ -156,15 +151,14 @@ service cloud.firestore {
             || (resource.data.status == 'ontrip' && request.resource.data.status == 'completed'));
       }
 
-      // Giving a job back reopens it and returns the fee to the driver's credit.
+      // Giving a job back reopens it for other drivers.
       function driverGivesBack() {
         return resource.data.driverId == uid()
           && resource.data.status == 'accepted'
           && request.resource.data.status == 'open'
           && request.resource.data.driverId == null
           && request.resource.data.commission == null
-          && changed().hasOnly(['status', 'driverId', 'driverName', 'driverPhone', 'driverVehicle', 'driverReg', 'commission', 'updatedAt'])
-          && getAfter(driverDoc(uid())).data.credit == get(driverDoc(uid())).data.credit + resource.data.get('commission', 0);
+          && changed().hasOnly(['status', 'driverId', 'driverName', 'driverPhone', 'driverVehicle', 'driverReg', 'commission', 'updatedAt']);
       }
     }
 
@@ -408,6 +402,17 @@ service cloud.firestore {
           && ((id == d.tripId + '_receipt_p' && d.toUids == [t.requesterId])
             || (id == d.tripId + '_receipt_d' && d.toUids == [t.driverId]));
       }
+    }
+
+    // Weekly driver payouts (trips Sunday to Saturday, paid on Tuesday). Owners record them; drivers see their own.
+    match /payouts/{id} {
+      allow read: if signedIn() && (isAdmin() || resource.data.driverId == uid());
+      allow write: if isAdmin();
+    }
+    // Bonuses added to a driver's next payout (for example referral rewards).
+    match /payoutBonuses/{id} {
+      allow read: if signedIn() && (isAdmin() || resource.data.driverId == uid());
+      allow write: if isAdmin();
     }
 
     // Card payments: written only by the server (Cloud Functions). Passengers can see their own.
