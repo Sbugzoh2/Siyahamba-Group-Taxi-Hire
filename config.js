@@ -39,3 +39,6 @@ window.SIYAHAMBA_TOPUP_INFO = "Bank: Capitec Business\nAccount name: Malita (Pty
 window.SIYAHAMBA_BUSINESS = { Name: "Malita (Pty) Ltd", RegistrationNumber: "2026/660069/07", Address: "Shemula Area, Ingwavuma, KwaZulu-Natal, 3968", Email: "sbugzoh2@gmail.com", Phone: "+27 83 212 0333" };
 window.SIYAHAMBA_REFERRAL_REWARD = 50;
 window.SIYAHAMBA_CARD_PAYMENTS = true;
+
+//Cloud Messaging key. This is used to send push notifications to the app. You can generate a key in your Firebase project settings under "Cloud Messaging". See README.md for details.
+window.SIYAHAMBA_VAPID_KEY = "BBb-xJWX02aHtkDP3zkZyjs6i-esc9CAKN3no6Uu0x8drayXzX-Iul2DVJdwQsfXjFCoW3_Tkoty2zWLbtPtDHQ";
