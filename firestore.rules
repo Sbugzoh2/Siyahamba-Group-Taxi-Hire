@@ -140,7 +140,13 @@ service cloud.firestore {
           && request.resource.data.commission == feeFor(resource.data.fare)
           && changed().hasOnly(['status', 'driverId', 'driverName', 'driverPhone', 'driverVehicle', 'driverReg', 'acceptedAt', 'commission', 'updatedAt'])
           && exists(driverDoc(uid()))
-          && get(driverDoc(uid())).data.get('vetting', '') == 'approved';
+          && get(driverDoc(uid())).data.get('vetting', '') == 'approved'
+          && documentsValid(get(driverDoc(uid())).data);
+      }
+      // A driver's licence, PrDP, operating licence and insurance must all still be valid (dates in milliseconds).
+      function documentsValid(d) {
+        return d.get('dlExpiry', 0) > request.time.toMillis() && d.get('pdpExpiry', 0) > request.time.toMillis()
+          && d.get('opLicExpiry', 0) > request.time.toMillis() && d.get('insExpiry', 0) > request.time.toMillis();
       }
 
       function driverMovesOn() {
@@ -193,7 +199,8 @@ service cloud.firestore {
       // Fields the owner checks. Changing any of them sends the driver back for review.
       function identityKeys() {
         return ['name', 'idType', 'idNumber', 'nationality', 'vehicle', 'reg', 'pdp',
-          'bankName', 'bankHolder', 'bankAccount', 'bankBranch', 'docs', 'vetting', 'submittedAt', 'consentAt', 'referredBy'];
+          'bankName', 'bankHolder', 'bankAccount', 'bankBranch', 'docs', 'vetting', 'submittedAt', 'consentAt', 'referredBy',
+          'opLicType', 'opLicNo', 'opLicExpiry', 'insurer', 'insPolicy', 'insExpiry', 'dlExpiry', 'pdpExpiry'];
       }
       function profileEdit() {
         return changed().hasOnly(openKeys().concat(identityKeys()))
@@ -222,7 +229,7 @@ service cloud.firestore {
     match /driverFiles/{id}/files/{kind} {
       allow read: if signedIn() && (uid() == id || isAdmin());
       allow write: if isAdmin() || (signedIn() && uid() == id
-        && kind in ['idCopy', 'licence', 'prdp']
+        && kind in ['idCopy', 'licence', 'prdp', 'opLicence', 'insurance']
         && request.resource.data.data is string && request.resource.data.data.size() < 1000000
         && notApprovedAfter(id));
     }

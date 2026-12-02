@@ -258,12 +258,14 @@ textarea { resize: vertical; min-height: 64px; }
 .chip { font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
 .chip.ok { background: var(--go-soft); color: var(--go); }
 .chip.miss { background: var(--warn-soft); color: var(--warn); }
+.chip.warn { background: var(--accent-soft); color: var(--ink); }
 .form-section { grid-column: 1 / -1; font-family: var(--f-display); font-weight: 750; font-size: 1rem; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .vet { border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; margin-bottom: 14px; }
 .vet b { display: block; font-family: var(--f-display); }
 .vet.incomplete { background: var(--warn-soft); color: var(--warn); }
 .vet.pending { background: var(--info-soft); color: var(--info); }
 .vet.approved { background: var(--go-soft); color: var(--go); }
+.expiry-soon { display: block; margin-top: 6px; font-weight: 700; color: var(--warn); }
 .vet.rejected { background: var(--warn-soft); color: var(--warn); }
 .pay-box { border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; display: flex; flex-direction: column; gap: 8px; background: var(--info-soft); }
 .pay-box.ok { background: var(--go-soft); }
@@ -1090,6 +1092,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
             <button type="button" class="menu-row" data-act="auth"><span class="mr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8M16 7l2 2"/></svg><span id="p-auth-label">Sign in or create an account</span></span><span class="chev" aria-hidden="true">›</span></button>
             <a class="menu-row web-only" href="#driver"><span>Switch to driver mode</span><span class="chev" aria-hidden="true">›</span></a>
             <a class="menu-row" href="privacy.html"><span class="mr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span>Privacy policy</span></span><span class="chev" aria-hidden="true">›</span></a>
+            <a class="menu-row" href="terms.html"><span class="mr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span>Terms of Service</span></span><span class="chev" aria-hidden="true">›</span></a>
             <button type="button" class="menu-row danger" data-act="delete"><span>Delete my account</span><span class="chev" aria-hidden="true">›</span></button>
           </div>
         </div>
@@ -1305,6 +1308,64 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
                 <input type="file" id="d-prdp" accept="image/*,application/pdf">
               </div>
             </div>
+            <div class="field">
+              <label for="d-dlExpiry">Driver's licence expiry date</label>
+              <input id="d-dlExpiry" type="date">
+            </div>
+            <div class="field">
+              <label for="d-pdpExpiry">PrDP expiry date</label>
+              <input id="d-pdpExpiry" type="date">
+            </div>
+
+            <div class="form-section">Operating licence</div>
+            <div class="field">
+              <label for="d-opLicType">Type of licence or permit</label>
+              <select id="d-opLicType">
+                <option value="">Choose…</option>
+                <option value="charter">Charter service</option>
+                <option value="tourist">Tourist transport</option>
+                <option value="minibus">Minibus taxi (route-based)</option>
+                <option value="ehailing">E-hailing</option>
+                <option value="metered">Metered taxi</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="d-opLicNo">Operating licence or permit number</label>
+              <input id="d-opLicNo" autocomplete="off" autocapitalize="characters" placeholder="As printed on the licence">
+            </div>
+            <div class="field">
+              <label for="d-opLicExpiry">Operating licence expiry date</label>
+              <input id="d-opLicExpiry" type="date">
+            </div>
+            <div class="field full">
+              <div class="up-row">
+                <div class="up-text"><b>Operating licence or permit</b>Issued by the Provincial or National Public Transport Regulator, for this vehicle</div>
+                <span class="chip miss" id="chip-opLicence">Missing</span>
+                <input type="file" id="d-opLicence" accept="image/*,application/pdf">
+              </div>
+            </div>
+
+            <div class="form-section">Passenger insurance</div>
+            <div class="field">
+              <label for="d-insurer">Insurance company</label>
+              <input id="d-insurer" placeholder="e.g. SANTACO Insurance">
+            </div>
+            <div class="field">
+              <label for="d-insPolicy">Policy number</label>
+              <input id="d-insPolicy" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="d-insExpiry">Cover valid until</label>
+              <input id="d-insExpiry" type="date">
+            </div>
+            <div class="field full">
+              <div class="up-row">
+                <div class="up-text"><b>Insurance certificate</b>Must include passenger liability cover for this vehicle</div>
+                <span class="chip miss" id="chip-insurance">Missing</span>
+                <input type="file" id="d-insurance" accept="image/*,application/pdf">
+              </div>
+            </div>
 
             <div class="form-section">Vehicle</div>
             <div class="field">
@@ -1365,7 +1426,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
               <span class="hint">If another driver invited you, enter their code. They get a reward once you complete your first trip.</span>
             </div>
             <div class="field full">
-              <label class="check" for="d-consent" style="align-items:flex-start"><input type="checkbox" id="d-consent" style="margin-top:3px"> <span style="font-weight:500">I confirm these details and documents are true and my own. I agree that Siyahamba may check them, and keep them safely as required by POPIA.</span></label>
+              <label class="check" for="d-consent" style="align-items:flex-start"><input type="checkbox" id="d-consent" style="margin-top:3px"> <span style="font-weight:500">I confirm these details and documents are true and my own. I agree that Siyahamba may check them, and keep them safely as required by POPIA. I accept the <a href="driver-agreement.html" target="_blank" rel="noopener">Driver Agreement</a>.</span></label>
             </div>
           </div>
           <div class="actions" id="profile-actions">
@@ -1386,6 +1447,8 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
             <a class="menu-row web-only" href="#passenger"><span>Switch to passenger mode</span><span class="chev" aria-hidden="true">›</span></a>
             <a class="menu-row" href="#admin" id="d-owner-row" hidden><span>Owner dashboard</span><span class="chev" aria-hidden="true">›</span></a>
             <a class="menu-row" href="privacy.html"><span>Privacy policy</span><span class="chev" aria-hidden="true">›</span></a>
+            <a class="menu-row" href="terms.html"><span>Terms of Service</span><span class="chev" aria-hidden="true">›</span></a>
+            <a class="menu-row" href="driver-agreement.html"><span>Driver Agreement</span><span class="chev" aria-hidden="true">›</span></a>
             <button type="button" class="menu-row danger" data-act="delete"><span>Delete my account</span><span class="chev" aria-hidden="true">›</span></button>
           </div>
         </div>
@@ -1495,9 +1558,13 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
   <footer class="site-foot">
     <a href="privacy.html">Privacy policy</a>
     <span aria-hidden="true">·</span>
+    <a href="terms.html">Terms of Service</a>
+    <span aria-hidden="true">·</span>
     <button type="button" class="linkbtn" id="foot-delete">Delete my account</button>
     <span aria-hidden="true">·</span>
-    <span>© Siyahamba Group Taxi Hire</span>
+    <a href="terms.html#company">Company information</a>
+    <span aria-hidden="true">·</span>
+    <span>© Siyahamba Group Taxi Hire, a brand of Malita (Pty) Ltd · Reg. No. 2026/660069/07</span>
   </footer>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="Main" hidden></nav>
@@ -1600,6 +1667,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
         <button type="button" class="linkbtn" id="auth-forgot" style="align-self:flex-start">Forgot your password?</button>
       </form>
     </div>
+    <p class="hint" id="auth-terms" style="margin:0">By continuing you agree to Siyahamba's <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     <p class="form-msg" id="auth-msg" role="status" aria-live="polite" style="margin:0"></p>
   </div>
 </dialog>
@@ -3868,12 +3936,13 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     showAvailability(); render();
   }
   function showAvailability() {
-    const approved = vettingOf() === "approved";
+    const approved = canDrive();
     $("d-online").checked = avail.online; $("d-online").disabled = !approved;
     $("d-sound").checked = soundOn;
     $("online-text").textContent = avail.online ? "You're online" : "You're offline";
     showPushRow();
-    $("online-note").textContent = !approved ? "You can go online once Siyahamba approves your profile."
+    if (!approved && avail.online) setOnline(false, true);
+    $("online-note").textContent = !approved ? (vettingOf() === "approved" ? "Your licence, PrDP or insurance has expired, or its details are missing. Update your profile to go online again." : "You can go online once Siyahamba approves your profile.")
       : avail.online ? (avail.pos ? "You'll hear an alert for new trips within " + DRIVER_RANGE_KM + " km of you." : "Allow location so we can show you trips within " + DRIVER_RANGE_KM + " km of you.")
       : "Go online to get job alerts. You can still look at the job board.";
   }
@@ -3902,7 +3971,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
   function markIgnored(id) { const a = [...ignoredIds()].filter((x) => x !== id); a.push(id); safeLS.set(IGNORED_KEY, a.slice(-200)); }
   // Only trips this driver could actually take ring: vehicle big enough, PrDP for long trips.
   function canTake(r) {
-    if (!driver || vettingOf() !== "approved" || r.requesterId === store.me) return false;
+    if (!driver || !canDrive() || r.requesterId === store.me) return false;
     const need = VEHICLES[r.vehicle] || VEHICLES.quantum, mine = VEHICLES[driver.vehicle];
     if (mine && !(r.vehicles > 1) && mine.seats < need.seats) return false;
     if (r.type === "long" && !driver.pdp) return false;
@@ -4841,8 +4910,8 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     if (r.type === "long" && driver && !driver.pdp) msg.textContent = "Long trips need a PrDP and operating licence.";
     const fee = feeFor(r.fare), cf = cardFeeOf(r);
     card.insertBefore(h("div", { class: "split" }, "You receive about ", h("b", { text: money2(r.fare - fee - cf) }), " in your Tuesday payout · Siyahamba " + COMMISSION_PCT + "% " + money2(fee) + (cf ? " · card fee about " + money2(cf) : "")), card.lastChild);
-    const approved = vettingOf() === "approved";
-    if (!approved) msg.textContent = account && account.vetting === "pending" ? "You can accept jobs once Siyahamba approves your profile." : "Complete your driver profile to accept jobs.";
+    const approved = canDrive();
+    if (!approved) msg.textContent = vettingOf() === "approved" ? "Your licence, PrDP or insurance has expired. Update your profile to accept jobs." : account && account.vetting === "pending" ? "You can accept jobs once Siyahamba approves your profile." : "Complete your driver profile to accept jobs.";
     const ob = driverOfferBox(r, approved);
     if (ob) card.insertBefore(ob, card.lastChild);
     const btn = h("button", { type: "button", class: "btn btn-go btn-sm", disabled: !driver || !approved || !store.canWrite || (r.type === "long" && !driver.pdp) }, "Accept job");
@@ -5136,7 +5205,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     box.replaceChildren(h("p", { class: "meta", text: "Loading documents…" }));
     const db = store.db;
     const [pubSnap, files] = await Promise.all([db.doc("driverPublic/" + id).get(),
-      Promise.all(["idCopy", "licence", "prdp"].map((k) => db.doc("driverFiles/" + id + "/files/" + k).get().then((s) => [k, s.exists ? s.data() : null])))]);
+      Promise.all(["idCopy", "licence", "prdp", "opLicence", "insurance"].map((k) => db.doc("driverFiles/" + id + "/files/" + k).get().then((s) => [k, s.exists ? s.data() : null])))]);
     if (reviewing !== id) return;
     const pub = pubSnap.exists ? pubSnap.data() : {};
     const idOk = d.idType === "passport" ? /^[A-Z0-9]{6,12}$/i.test(d.idNumber || "") : saIdValid(d.idNumber || "");
@@ -5160,7 +5229,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     };
     box.replaceChildren(h("div", { class: "panel", style: "margin-top:14px;background:var(--surface-2)" },
       h("div", { class: "panel-head" }, h("h2", { text: "Review: " + (d.name || "driver") }), h("button", { type: "button", class: "linkbtn", onclick: () => { reviewing = null; box.hidden = true; } }, "Close")),
-      h("p", { class: "hint", style: "margin:0 0 10px", text: "Check that the name and number match the ID copy exactly, the copy is certified, the licence and PrDP are valid, and the plate on the vehicle photo matches the registration." }),
+      h("p", { class: "hint", style: "margin:0 0 10px", text: "Check that the name and number match the ID copy exactly, the copy is certified, the licence and PrDP are valid, the operating licence covers this vehicle (registration) and the kind of trip, the insurance includes passenger liability, the expiry dates match the documents, and the plate on the vehicle photo matches the registration." }),
       h("dl", { class: "kv" },
         h("dt", { text: "Full name" }), h("dd", { text: d.name || "" }),
         h("dt", { text: d.idType === "passport" ? "Passport number" : "ID number" }), h("dd", null, h("span", { text: (d.idNumber || "") + " " }), h("span", { class: "chip " + (idOk ? "ok" : "miss"), text: idOk ? "Format looks right" : "Check this number" })),
@@ -5169,11 +5238,15 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
         h("dt", { text: "Cellphone" }), h("dd", { text: d.phone || "" }),
         h("dt", { text: "Vehicle" }), h("dd", null, h("span", { text: (VEHICLES[d.vehicle] || VEHICLES.quantum).name + " " }), h("span", { class: "plate", text: d.reg || "" })),
         h("dt", { text: "Long distance" }), h("dd", { text: d.pdp ? "Says their operating licence covers it" : "No" }),
+        h("dt", { text: "Operating licence" }), h("dd", { text: [({ charter: "Charter service", tourist: "Tourist transport", minibus: "Minibus taxi (route)", ehailing: "E-hailing", metered: "Metered taxi", other: "Other" })[d.opLicType] || "", d.opLicNo].filter(Boolean).join(" · ") || "Not given" }),
+        h("dt", { text: "Insurance" }), h("dd", { text: [d.insurer, d.insPolicy].filter(Boolean).join(" · ") || "Not given" }),
+        ...EXPIRY.flatMap(([k, label]) => { const t = Number(d[k]) || 0, bad = !t || t < Date.now(), soon = t && t - Date.now() < 30 * 864e5;
+          return [h("dt", { text: label.charAt(0).toUpperCase() + label.slice(1) + " expires" }), h("dd", null, h("span", { text: (t ? msToDate(t) : "Not given") + " " }), h("span", { class: "chip " + (bad ? "miss" : soon ? "warn" : "ok"), text: bad ? (t ? "Expired" : "Missing") : soon ? "Within 30 days" : "Valid" }))]; }),
         h("dt", { text: "Payout bank" }), h("dd", { text: [d.bankName, d.bankHolder, d.bankAccount, d.bankBranch].filter(Boolean).join(" · ") || "Not given" })),
       h("div", { class: "review" },
         pub.photo ? h("figure", null, h("span", { text: "Profile photo" }), h("img", { src: pub.photo, alt: "Profile photo" })) : h("figure", null, h("span", { text: "Profile photo: missing" })),
         pub.vehiclePhoto ? h("figure", null, h("span", { text: "Vehicle" }), h("img", { src: pub.vehiclePhoto, alt: "Vehicle photo" })) : h("figure", null, h("span", { text: "Vehicle photo: missing" })),
-        fig("ID or passport copy", fmap.idCopy), fig("Driver's licence", fmap.licence), fig("PrDP", fmap.prdp)),
+        fig("ID or passport copy", fmap.idCopy), fig("Driver's licence", fmap.licence), fig("PrDP", fmap.prdp), fig("Operating licence", fmap.opLicence), fig("Insurance certificate", fmap.insurance)),
       h("div", { class: "field", style: "margin-top:14px" }, note),
       h("div", { class: "actions" },
         h("button", { type: "button", class: "btn btn-go", onclick: () => decide("approved") }, "Approve driver"),
@@ -5373,7 +5446,25 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
 
 
   /* ---------- Driver profile and vetting ---------- */
-  const DOC_KINDS = ["idCopy", "licence", "prdp"];
+  const DOC_KINDS = ["idCopy", "licence", "prdp", "opLicence", "insurance"];
+  const DOC_LABEL = { idCopy: "your ID or passport copy", licence: "your driver's licence", prdp: "your PrDP", opLicence: "your operating licence", insurance: "your insurance certificate" };
+  // Expiry dates (end of the day, South African time). Drivers can't take trips once any of them has passed.
+  const EXPIRY = [["dlExpiry", "driver's licence"], ["pdpExpiry", "PrDP"], ["opLicExpiry", "operating licence"], ["insExpiry", "insurance"]];
+  const dateToMs = (v) => (v ? Date.parse(v + "T23:59:59+02:00") : 0);
+  const msToDate = (ms) => (ms ? new Date(ms + 2 * 3600e3).toISOString().slice(0, 10) : "");
+  function expiryState(d) {
+    const now = Date.now(), out = { expired: [], soon: [], missing: [] };
+    if (!d) return out;
+    EXPIRY.forEach(([k, label]) => {
+      const t = Number(d[k]) || 0;
+      if (!t) out.missing.push(label);
+      else if (t < now) out.expired.push(label);
+      else if (t - now < 30 * 864e5) out.soon.push(label + " on " + new Date(t).toLocaleDateString("en-ZA", { day: "numeric", month: "short", year: "numeric" }));
+    });
+    return out;
+  }
+  // Approved, and every licence, permit and insurance still valid.
+  function canDrive() { const d = account || driver; const st = expiryState(d); return vettingOf() === "approved" && !st.expired.length && !st.missing.length; }
   const newFiles = {};   // uploads chosen in this session, already shrunk: { photo, vehiclePhoto, idCopy, licence, prdp }
   function readAsDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
   async function shrinkImage(file, maxDim, maxChars) {
@@ -5445,6 +5536,12 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     box.replaceChildren(h("b", { text: info.title }), vet === "rejected"
       ? ((account && account.vettingNote) ? "Reason: " + account.vettingNote + ". Update your profile and send it again." : "Update your profile and send it again.")
       : info.text);
+    const ex = expiryState(account || driver);
+    if (vet === "approved" && (ex.expired.length || ex.missing.length)) {
+      box.className = "vet rejected";
+      box.replaceChildren(h("b", { text: ex.expired.length ? "Documents expired" : "Documents needed" }),
+        (ex.expired.length ? "Your " + ex.expired.join(", ") + " expired. " : "Add your " + ex.missing.join(", ") + " details and expiry dates. ") + "You can't take trips until you upload the new documents and Siyahamba checks them. Tap Edit.");
+    } else if (vet === "approved" && ex.soon.length) box.append(h("span", { class: "expiry-soon", text: "Renew soon: your " + ex.soon.join(", ") + ". Upload the new documents before then to keep taking trips." }));
     const sum = $("profile-summary");
     const show = !!driver && !editingProfile;
     sum.hidden = !show; $("profile-fields").hidden = show; $("profile-actions").hidden = show; $("edit-profile").hidden = !show;
@@ -5458,6 +5555,8 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
           h("span", null, h("span", { class: "plate", text: driver.reg || "" })),
           driver.assoc ? h("span", { class: "meta", text: driver.assoc }) : null,
           h("span", { class: "pill " + (driver.pdp ? "go" : "done"), text: driver.pdp ? "Long trips allowed" : "Short trips only" }),
+          driver.opLicNo ? h("span", { class: "meta", text: "Operating licence " + driver.opLicNo + (driver.opLicExpiry ? " · valid until " + msToDate(driver.opLicExpiry) : "") }) : null,
+          driver.insurer ? h("span", { class: "meta", text: "Insured with " + driver.insurer + (driver.insExpiry ? " · until " + msToDate(driver.insExpiry) : "") }) : null,
           h("span", { class: "rating", id: "my-driver-rating" }, ...ratingParts(statsCache[store.me] || {})))),
         myPublic.vehiclePhoto ? h("img", { class: "vehicle-shot", style: "margin-top:12px", src: myPublic.vehiclePhoto, alt: "Your vehicle" }) : null,
         vet === "approved" ? inviteBox() : null);
@@ -5466,7 +5565,8 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
       $("d-reg").value = driver.reg || ""; $("d-assoc").value = driver.assoc || ""; $("d-pdp").checked = !!driver.pdp;
       $("d-idtype").value = driver.idType || "sa_id"; $("d-idnumber").value = driver.idNumber || "";
       $("d-nationality").value = driver.nationality || "South African"; $("d-race").value = driver.race || "";
-      ["bankName", "bankHolder", "bankAccount", "bankBranch"].forEach((k) => { $("d-" + k).value = driver[k] || ""; });
+      ["bankName", "bankHolder", "bankAccount", "bankBranch", "opLicType", "opLicNo", "insurer", "insPolicy"].forEach((k) => { $("d-" + k).value = driver[k] || ""; });
+      EXPIRY.forEach(([k]) => { $("d-" + k).value = msToDate(driver[k]); });
       $("d-consent").checked = !!driver.consentAt;
       $("d-ref").value = driver.referredBy || "";
       $("ref-wrap").hidden = !!driver.referredBy || vet === "approved";
@@ -5477,7 +5577,8 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
   }
   $("edit-profile").addEventListener("click", () => { editingProfile = true; showProfile(); });
 
-  const IDENTITY = ["name", "idType", "idNumber", "nationality", "vehicle", "reg", "pdp", "bankName", "bankHolder", "bankAccount", "bankBranch", "referredBy"];
+  const IDENTITY = ["name", "idType", "idNumber", "nationality", "vehicle", "reg", "pdp", "bankName", "bankHolder", "bankAccount", "bankBranch", "referredBy",
+    "opLicType", "opLicNo", "opLicExpiry", "insurer", "insPolicy", "insExpiry", "dlExpiry", "pdpExpiry"];
   $("driver-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const msg = $("driver-msg"); msg.className = "form-msg";
@@ -5485,7 +5586,9 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
       name: $("d-name").value.trim().replace(/\s+/g, " "), phone: $("d-phone").value.trim(), email: $("d-email").value.trim(), assoc: $("d-assoc").value.trim(), race: $("d-race").value,
       idType: $("d-idtype").value, idNumber: $("d-idnumber").value.replace(/\s+/g, "").toUpperCase(), nationality: $("d-nationality").value.trim(),
       vehicle: $("d-vehicle").value, reg: $("d-reg").value.trim().toUpperCase(), pdp: $("d-pdp").checked,
-      bankName: $("d-bankName").value.trim(), bankHolder: $("d-bankHolder").value.trim(), bankAccount: $("d-bankAccount").value.replace(/\s+/g, ""), bankBranch: $("d-bankBranch").value.replace(/\s+/g, "")
+      bankName: $("d-bankName").value.trim(), bankHolder: $("d-bankHolder").value.trim(), bankAccount: $("d-bankAccount").value.replace(/\s+/g, ""), bankBranch: $("d-bankBranch").value.replace(/\s+/g, ""),
+      opLicType: $("d-opLicType").value, opLicNo: $("d-opLicNo").value.trim().toUpperCase(), insurer: $("d-insurer").value.trim(), insPolicy: $("d-insPolicy").value.trim(),
+      dlExpiry: dateToMs($("d-dlExpiry").value), pdpExpiry: dateToMs($("d-pdpExpiry").value), opLicExpiry: dateToMs($("d-opLicExpiry").value), insExpiry: dateToMs($("d-insExpiry").value)
     };
     const refCode = $("d-ref").value.trim().toUpperCase().replace(/\s+/g, "");
     if (refCode) f.referredBy = refCode;
@@ -5500,7 +5603,11 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     if (!f.reg) miss.push("your registration");
     if (!(newFiles.photo || myPublic.photo)) miss.push("a profile photo");
     if (!(newFiles.vehiclePhoto || myPublic.vehiclePhoto)) miss.push("a vehicle photo");
-    DOC_KINDS.forEach((k) => { if (!docs[k]) miss.push({ idCopy: "your ID or passport copy", licence: "your driver's licence", prdp: "your PrDP" }[k]); });
+    DOC_KINDS.forEach((k) => { if (!docs[k]) miss.push(DOC_LABEL[k]); });
+    if (!f.opLicType) miss.push("the type of operating licence");
+    if (!f.opLicNo) miss.push("your operating licence number");
+    if (!f.insurer || !f.insPolicy) miss.push("your insurance company and policy number");
+    EXPIRY.forEach(([k, label]) => { if (!f[k]) miss.push("the " + label + " expiry date"); else if (f[k] < Date.now()) miss.push("a " + label + " that hasn't expired (the date has passed)"); });
     if (!$("d-consent").checked) miss.push("your agreement to the checks (tick the box)");
     if (refCode && !/^SH-[A-Z0-9]{6}$/.test(refCode)) miss.push("a referral code like SH-AB12CD, or leave it empty");
     if (refCode && refCode === ((account && account.code) || codeFor(store.me))) miss.push("someone else's referral code (not your own)");
