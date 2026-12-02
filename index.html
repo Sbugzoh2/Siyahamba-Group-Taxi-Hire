@@ -586,6 +586,45 @@ body.tabbed .online-card { box-shadow: 0 8px 24px rgba(10, 16, 22, 0.18); border
 body.app-mode .roles, body.app-mode .web-only { display: none !important; }
 body.app-driver .back-to-app { display: inline-block; margin: 0 0 10px; font-weight: 700; text-decoration: none; color: var(--ink); }
 
+/* ---------- Incoming trip request (rings full screen) ---------- */
+.incoming { position: fixed; inset: 0; z-index: 3000; background: rgba(6, 12, 18, 0.72); display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+.incoming[hidden] { display: none; }
+.in-card { width: min(520px, 100%); max-height: 100dvh; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 22px 22px 0 0; padding: 0 0 calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 40px rgba(0,0,0,0.35); animation: in-up .22s ease-out; }
+@keyframes in-up { from { transform: translateY(40px); } to { transform: none; } }
+@media (min-width: 700px) { .incoming { align-items: center; } .in-card { border-radius: 22px; } }
+.in-card .static-map { height: 150px; }
+.in-body { padding: 14px 18px 0; display: flex; flex-direction: column; gap: 12px; }
+.in-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.in-top h2 { margin: 0; font-family: var(--f-display); font-size: 1.15rem; }
+.in-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.in-badge { font-size: 0.78rem; font-weight: 800; border-radius: 999px; padding: 4px 10px; background: var(--surface-2); color: var(--ink); }
+.in-badge.now { background: #1F7A4D; color: #fff; }
+.in-badge.later { background: #1A6FD8; color: #fff; }
+.in-badge.offer { background: var(--accent); color: var(--accent-ink); }
+.in-fare { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.in-fare b { font-family: var(--f-mono); font-size: 2rem; line-height: 1; }
+.in-fare span { color: var(--muted); font-size: 0.88rem; text-align: right; }
+.in-route { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.in-route li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; }
+.in-route .dot { width: 12px; height: 12px; border-radius: 50%; border: 3px solid var(--go); margin-top: 4px; }
+.in-route .dot.to { border-color: var(--ink); border-radius: 3px; }
+.in-route .lead { font-weight: 800; color: #1F7A4D; font-size: 0.92rem; }
+.in-route .lead.to { color: var(--ink); }
+.in-route .addr { font-weight: 600; overflow-wrap: anywhere; }
+.in-route .sub { color: var(--muted); font-size: 0.86rem; }
+.in-facts { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.in-facts span { background: var(--surface-2); border-radius: 8px; padding: 4px 9px; font-size: 0.86rem; font-weight: 600; }
+.in-note { font-size: 0.88rem; color: var(--muted); border-left: 2px solid var(--line); padding-left: 10px; overflow-wrap: anywhere; }
+.in-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; padding: 6px 18px 0; }
+.in-actions .btn { padding: 16px; border-radius: 14px; font-size: 1.08rem; font-weight: 800; }
+.btn-accept { background: #1F7A4D; color: #fff; border-color: #1F7A4D; position: relative; overflow: hidden; }
+.btn-accept .bar { position: absolute; left: 0; bottom: 0; height: 5px; background: rgba(255,255,255,0.55); width: 100%; transform-origin: left; }
+.in-count { font-family: var(--f-mono); font-weight: 800; font-size: 1rem; min-width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; border: 4px solid var(--accent); }
+.in-more { text-align: center; color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+.in-msg { margin: 0 18px; }
+.push-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.push-row .hint { flex: 1 1 200px; }
+
 /* ---------- Passenger app: Uber/Bolt style ---------- */
 .step[data-step="start"] { display: none; }
 body.tabbed #req-form[data-step="start"] .step[data-step="start"] { display: block; }
@@ -1135,7 +1174,8 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
           <div class="panel-head"><h2>Availability</h2></div>
           <label class="switch" for="d-online"><input type="checkbox" id="d-online" role="switch"> <span id="online-text">I'm available for jobs</span></label>
           <p class="hint" id="online-note" style="margin:10px 0 0"></p>
-          <label class="check" for="d-sound" style="margin-top:10px;font-weight:600"><input type="checkbox" id="d-sound"> Sound and vibration for new jobs</label>
+          <label class="check" for="d-sound" style="margin-top:10px;font-weight:600"><input type="checkbox" id="d-sound"> Ring and vibrate for new trips</label>
+          <div class="push-row" id="push-row" hidden><p class="hint" id="push-note" style="margin:0"></p><button type="button" class="btn btn-primary btn-sm" id="push-btn" hidden>Turn on</button></div>
         </div>
         <div class="panel sheet" id="board-panel" data-tab="home">
           <div class="sheet-handle" aria-hidden="true"></div>
@@ -1461,6 +1501,8 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
   </footer>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="Main" hidden></nav>
+<!-- A new trip request rings full screen, like other ride apps: Accept or Ignore before the timer runs out. -->
+<div class="incoming" id="incoming" role="alertdialog" aria-modal="true" aria-labelledby="in-title" hidden><div class="in-card" id="in-card"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <dialog class="welcome" id="welcome" aria-labelledby="wel-title">
@@ -3024,6 +3066,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
         $("wallet-panel").scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
+      tellDrivers(res.id);
       msg.classList.add("ok"); msg.textContent = money(data.fare) + " paid from your wallet. Request sent: drivers can see it now.";
       $("f-notes").value = "";
       setStep("start");
@@ -3808,7 +3851,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
   function rememberPos(ll) { if (Array.isArray(ll)) { safeLS.set("siyahamba.lastPos", [Math.round(ll[0] * 10) / 10, Math.round(ll[1] * 10) / 10]); if (window.siyahambaTheme) siyahambaTheme.apply(); } }
   function refreshPosition() {
     if (!("geolocation" in navigator)) return;
-    navigator.geolocation.getCurrentPosition((p) => { avail.pos = [p.coords.latitude, p.coords.longitude]; avail.posAt = Date.now(); rememberPos(avail.pos); safeLS.set("siyahamba.driverPos", avail.pos); render(); },
+    navigator.geolocation.getCurrentPosition((p) => { avail.pos = [p.coords.latitude, p.coords.longitude]; avail.posAt = Date.now(); rememberPos(avail.pos); safeLS.set("siyahamba.driverPos", avail.pos); savePushToken(); render(); },
       () => { avail.pos = null; showAvailability(); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 });
   }
   function setOnline(on, save) {
@@ -3816,6 +3859,8 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     clearInterval(avail.timer);
     if (avail.online) { refreshPosition(); avail.timer = setInterval(refreshPosition, 180000); }
     seenJobs = null;
+    if (save && avail.online) { enablePush(true); try { const a = new Audio(ringtoneUrl()); a.volume = 0; a.play().then(() => a.pause()).catch(() => {}); } catch (e) {} }
+    if (push.token) savePushToken(true);
     if (save) {
       safeLS.set("siyahamba.online", avail.online);
       if (store.mode === "db" && account) store.db.doc("drivers/" + store.me).update({ online: avail.online, onlineAt: Date.now(), updatedAt: Date.now() }).catch((e) => console.warn(e));
@@ -3827,6 +3872,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     $("d-online").checked = avail.online; $("d-online").disabled = !approved;
     $("d-sound").checked = soundOn;
     $("online-text").textContent = avail.online ? "You're online" : "You're offline";
+    showPushRow();
     $("online-note").textContent = !approved ? "You can go online once Siyahamba approves your profile."
       : avail.online ? (avail.pos ? "You'll hear an alert for new trips within " + DRIVER_RANGE_KM + " km of you." : "Allow location so we can show you trips within " + DRIVER_RANGE_KM + " km of you.")
       : "Go online to get job alerts. You can still look at the job board.";
@@ -3834,22 +3880,231 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
   $("d-online").addEventListener("change", (e) => setOnline(e.target.checked, true));
   $("d-sound").addEventListener("change", (e) => {
     soundOn = e.target.checked; safeLS.set("siyahamba.sound", soundOn);
-    if (soundOn) { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (err) {} chime(); }
+    if (soundOn) { try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (err) {} startRinging(); setTimeout(stopRinging, 1800); } else stopRinging();
   });
   function checkNewJobs(open) {
     const ids = new Set(open.map((r) => r.id));
-    if (seenJobs && avail.online && vettingOf() === "approved") {
-      const fresh = open.filter((r) => !seenJobs.has(r.id) && r.requesterId !== store.me);
-      if (fresh.length) {
-        const r = fresh[0], km = kmFromMe(r);
-        chime();
-        toast(h("span", null, h("b", { text: "New job: " }), r.pickup + " → " + r.dropoff + " · " + money(r.fare) + (km != null ? " · about " + km + " km away" : "")),
-          h("a", { href: "#driver", class: "btn btn-primary btn-sm", style: "text-decoration:none", onclick: () => { $("toast").hidden = true; } }, "View"));
-        document.title = "(" + fresh.length + ") New job · Siyahamba";
-        setTimeout(() => { document.title = "Siyahamba Group Taxi"; }, 15000);
+    ringForNew(seenJobs && vettingOf() === "approved" ? open.filter((r) => !seenJobs.has(r.id) && r.requesterId !== store.me) : []);
+    ringPending();
+    seenJobs = ids;
+  }
+
+  /* ---------- New trip requests ring, like other ride apps ---------- */
+  // A paid trip near an online driver rings full screen with the pick-up distance, destination, when, group and
+  // fare. Accept takes it; Ignore (or letting the timer run out) leaves it on the job board for anyone.
+  function acceptJob(r) {
+    return store.claim(r.id, { status: "accepted", driverId: store.me, driverName: driver.name, driverPhone: driver.phone,
+      driverVehicle: driver.vehicle, driverReg: driver.reg, acceptedAt: Date.now() });
+  }
+  const IGNORED_KEY = "siyahamba.ignored";
+  const ring = { queue: [], cur: null, timer: null, tick: null, buzz: null, audio: null, until: 0, pending: null };
+  function ignoredIds() { const v = safeLS.get(IGNORED_KEY); return new Set(Array.isArray(v) ? v : []); }
+  function markIgnored(id) { const a = [...ignoredIds()].filter((x) => x !== id); a.push(id); safeLS.set(IGNORED_KEY, a.slice(-200)); }
+  // Only trips this driver could actually take ring: vehicle big enough, PrDP for long trips.
+  function canTake(r) {
+    if (!driver || vettingOf() !== "approved" || r.requesterId === store.me) return false;
+    const need = VEHICLES[r.vehicle] || VEHICLES.quantum, mine = VEHICLES[driver.vehicle];
+    if (mine && !(r.vehicles > 1) && mine.seats < need.seats) return false;
+    if (r.type === "long" && !driver.pdp) return false;
+    return true;
+  }
+  // A ringtone made on the phone (no file to download): two rising tones, repeated.
+  let ringUrl = "";
+  function ringtoneUrl() {
+    if (ringUrl) return ringUrl;
+    const rate = 22050, secs = 1.6, n = Math.round(rate * secs), data = new Int16Array(n);
+    const notes = [[0, 0.22, 880], [0.26, 0.22, 1175], [0.52, 0.34, 1568]];
+    for (const [start, len, f] of notes) {
+      const a = Math.round(start * rate), b = Math.min(n, a + Math.round(len * rate));
+      for (let i = a; i < b; i++) { const t = (i - a) / rate, env = Math.min(1, t * 60) * Math.min(1, (b - i) / rate * 30); data[i] += Math.round(Math.sin(2 * Math.PI * f * t) * 0.55 * env * 32767 * (0.75 + 0.25 * Math.sin(2 * Math.PI * 2 * f * t))); }
+    }
+    const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    new Int16Array(buf, 44).set(data);
+    ringUrl = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+    return ringUrl;
+  }
+  function startRinging() {
+    stopRinging();
+    if (!soundOn) return;
+    try { ring.audio = new Audio(ringtoneUrl()); ring.audio.loop = true; const p = ring.audio.play(); if (p && p.catch) p.catch(() => { chime(); ring.buzz2 = setInterval(chime, 1600); }); } catch (e) { chime(); }
+    const pattern = [600, 250, 600, 250, 600];
+    try { if (navigator.vibrate) { navigator.vibrate(pattern); ring.buzz = setInterval(() => navigator.vibrate(pattern), 2600); } } catch (e) { /* no vibration motor */ }
+    window.__ringing = true;
+  }
+  function stopRinging() {
+    if (ring.audio) { try { ring.audio.pause(); } catch (e) {} ring.audio = null; }
+    clearInterval(ring.buzz); clearInterval(ring.buzz2); ring.buzz = ring.buzz2 = null;
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    window.__ringing = false;
+  }
+  function enqueueRing(r) {
+    if (!r || ring.cur && ring.cur.id === r.id || ring.queue.some((x) => x.id === r.id)) return;
+    ring.queue.push(r);
+    if (!ring.cur) nextRing();
+    else drawIncoming();
+  }
+  function nextRing() {
+    clearInterval(ring.tick); clearTimeout(ring.timer);
+    ring.cur = null;
+    while (ring.queue.length) {
+      const r = allRequests.find((x) => x.id === ring.queue[0].id) || ring.queue[0];
+      ring.queue.shift();
+      if (r.status === "open" && r.payStatus === "held" && canTake(r)) { ring.cur = r; break; }
+    }
+    if (!ring.cur) { $("incoming").hidden = true; stopRinging(); document.body.classList.remove("ringing"); return; }
+    const secs = !ring.cur.when || ring.cur.when === "now" ? 25 : 40;
+    ring.until = Date.now() + secs * 1000;
+    $("incoming").hidden = false; document.body.classList.add("ringing");
+    drawIncoming();
+    startRinging();
+    document.title = "New trip · " + money(ring.cur.fare) + " · Siyahamba";
+    ring.tick = setInterval(updateCountdown, 250);
+    ring.timer = setTimeout(() => closeRing("timeout"), secs * 1000);
+    try { $("in-accept").focus({ preventScroll: true }); } catch (e) {}
+  }
+  function updateCountdown() {
+    const left = Math.max(0, Math.ceil((ring.until - Date.now()) / 1000)), el = $("in-count"), bar = document.querySelector("#in-accept .bar");
+    if (el) el.textContent = left + "s";
+    if (bar && ring.cur) { const total = (!ring.cur.when || ring.cur.when === "now" ? 25 : 40) * 1000; bar.style.transform = "scaleX(" + Math.max(0, (ring.until - Date.now()) / total) + ")"; }
+  }
+  function closeRing(why) {
+    if (!ring.cur) return;
+    if (why === "ignore" || why === "timeout") markIgnored(ring.cur.id);
+    stopRinging();
+    document.title = "Siyahamba Group Taxi";
+    nextRing();
+  }
+  function whenBadge(r) {
+    if (!r.when || r.when === "now") return h("span", { class: "in-badge now", text: "Now · pick up as soon as possible" });
+    const d = new Date(r.when);
+    return h("span", { class: "in-badge later", text: "Scheduled · " + (isNaN(d) ? r.when : d.toLocaleDateString("en-ZA", { weekday: "short", day: "numeric", month: "short" }) + ", " + d.toLocaleTimeString("en-ZA", { hour: "2-digit", minute: "2-digit" })) });
+  }
+  const LUGGAGE_TEXT = { none: "Hand luggage", some: "Some bags", trailer: "Needs a trailer" };
+  function drawIncoming() {
+    const r = ring.cur; if (!r) return;
+    const km = kmFromMe(r), mins = km != null ? Math.max(1, Math.round(km / (km > 40 ? 70 : 30) * 60)) : null;
+    const v = VEHICLES[r.vehicle] || VEHICLES.quantum, fee = Number(r.commission) || feeFor(r.fare), net = r.fare - fee - cardFeeOf(r);
+    const tripMins = r.durationMin || (r.km ? Math.round(r.km / (r.km > 60 ? 80 : 35) * 60) : 0);
+    const accept = h("button", { type: "button", class: "btn btn-accept", id: "in-accept" }, h("span", { text: r.offerTo === store.me ? "Accept for " + money(r.fare) : "Accept" }), h("span", { class: "bar", "aria-hidden": "true" }));
+    const ignore = h("button", { type: "button", class: "btn btn-ghost", id: "in-ignore", onclick: () => closeRing("ignore") }, "Ignore");
+    const msg = h("p", { class: "form-msg in-msg", role: "status" });
+    accept.addEventListener("click", async () => {
+      accept.disabled = true; ignore.disabled = true; stopRinging(); clearTimeout(ring.timer); clearInterval(ring.tick);
+      accept.firstChild.textContent = "Accepting…";
+      try {
+        const res = await acceptJob(r);
+        if (res === "ok") { toast(h("span", { text: "Trip accepted: " + r.pickup + " → " + r.dropoff + ". Call the group leader to confirm." })); ring.queue = []; nextRing(); goTab("jobs"); return; }
+        msg.className = "form-msg err in-msg";
+        msg.textContent = res === "taken" ? "Another driver took this trip first." : res === "not_approved" ? "Your profile isn't approved yet." : "Couldn't accept. Try again from the Job board.";
+        setTimeout(() => { markIgnored(r.id); nextRing(); }, 2200);
+      } catch (e) { console.warn(e); msg.className = "form-msg err in-msg"; msg.textContent = "Couldn't accept. Check your connection and try again."; accept.disabled = false; ignore.disabled = false; accept.firstChild.textContent = "Accept"; }
+    });
+    const facts = [r.pax + " people", (r.vehicles > 1 ? r.vehicles + " × " : "") + v.short, LUGGAGE_TEXT[r.luggage] || "", r.purpose || "", r.roundTrip ? "Return trip" + (r.nights ? ", " + r.nights + " night" + (r.nights === 1 ? "" : "s") : ", same day") : ""].filter(Boolean);
+    $("in-card").replaceChildren(...[
+      staticMap(r, "-ring"),
+      h("div", { class: "in-body" },
+        h("div", { class: "in-top" }, h("div", null, h("h2", { id: "in-title", text: r.offerTo === store.me ? "The group chose you" : "New trip request" }),
+          h("div", { class: "in-badges", style: "margin-top:6px" }, whenBadge(r), r.type === "long" ? h("span", { class: "in-badge", text: "Long trip" }) : null, r.offerTo === store.me ? h("span", { class: "in-badge offer", text: "Your price" }) : null)),
+          h("span", { class: "in-count", id: "in-count", "aria-label": "Seconds left to accept" })),
+        h("div", { class: "in-fare" }, h("b", { text: money(r.fare) }), h("span", null, "You receive about ", h("b", { style: "font-size:inherit;font-family:inherit", text: money(net) }), h("br"), "Already paid by card")),
+        h("ol", { class: "in-route" },
+          h("li", null, h("i", { class: "dot", "aria-hidden": "true" }), h("div", null,
+            h("div", { class: "lead", text: km != null ? "Pick-up " + km + " km away · about " + durText(mins) : "Pick-up" }),
+            h("div", { class: "addr", text: r.address || r.pickup }), r.address ? h("div", { class: "sub", text: r.pickup }) : null)),
+          h("li", null, h("i", { class: "dot to", "aria-hidden": "true" }), h("div", null,
+            h("div", { class: "lead to", text: "Going to · " + r.km + " km" + (tripMins ? ", about " + durText(tripMins) : "") }),
+            h("div", { class: "addr", text: r.dropAddress || r.dropoff }), r.dropAddress ? h("div", { class: "sub", text: r.dropoff }) : null))),
+        h("div", { class: "in-facts" }, ...facts.map((t) => h("span", { text: t })), h("span", null, "Group leader ", ratingFor(r.requesterId))),
+        r.notes ? h("div", { class: "in-note", text: "Note: " + r.notes }) : null),
+      msg,
+      h("div", { class: "in-actions" }, ignore, accept),
+      ring.queue.length ? h("p", { class: "in-more", text: "+" + ring.queue.length + " more request" + (ring.queue.length === 1 ? "" : "s") + " waiting" }) : null,
+      h("p", { class: "in-more", text: "Ignored trips stay on the Job board if you change your mind." })].filter(Boolean));
+    translateTree($("in-card"));
+    updateCountdown();
+  }
+  // Called whenever the open trips change: ring for new ones; stop ringing for one that's gone.
+  function ringForNew(fresh) {
+    if (ring.cur) {
+      const now = allRequests.find((x) => x.id === ring.cur.id);
+      if (!now || now.status !== "open" || (now.offerTo && now.offerTo !== store.me)) {
+        const box = $("in-card").querySelector(".in-msg");
+        if (box && now && now.driverId !== store.me) { box.className = "form-msg err in-msg"; box.textContent = "Another driver took this trip."; }
+        stopRinging(); clearTimeout(ring.timer); setTimeout(nextRing, 1500);
       }
     }
-    seenJobs = ids;
+    if (!avail.online) return;
+    const ignored = ignoredIds();
+    fresh.filter((r) => !ignored.has(r.id) && canTake(r)).forEach(enqueueRing);
+  }
+  // Opened from a notification ("View & accept"): ring that trip once it has loaded.
+  function ringPending() {
+    if (!ring.pending || !driver || vettingOf() !== "approved") return;
+    const r = allRequests.find((x) => x.id === ring.pending);
+    if (!r) return;
+    ring.pending = null;
+    if (r.status === "open" && r.payStatus === "held" && canTake(r)) { const ig = ignoredIds(); if (ig.has(r.id)) { const a = [...ig].filter((x) => x !== r.id); safeLS.set(IGNORED_KEY, a); } enqueueRing(r); }
+    else if (r.status !== "open") toast(h("span", { text: "That trip has already been taken." }));
+  }
+  try {
+    const q = new URLSearchParams(location.search), id = q.get("ring");
+    if (id && /^[A-Za-z0-9_-]{5,60}$/.test(id)) { ring.pending = id; q.delete("ring"); history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
+  } catch (e) { /* old browser */ }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => {
+    const d = e.data || {};
+    if (d.type === "ring" && /^[A-Za-z0-9_-]{5,60}$/.test(String(d.tripId || ""))) { ring.pending = d.tripId; if (APP_MODE !== "passenger") { if (location.hash !== "#driver") location.hash = "#driver"; goTab("home"); } ringPending(); }
+  });
+
+  /* ---------- Trip alerts when the app is closed (push notifications) ---------- */
+  // Needs the "Web Push certificate" key from Firebase (config.js: SIYAHAMBA_VAPID_KEY) and the driver's OK.
+  const VAPID_KEY = String(window.SIYAHAMBA_VAPID_KEY || "").trim();
+  const FB_BASE = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const push = { token: "", state: "", savedAt: 0, savedLL: null, busy: false };
+  const pushSupported = () => !!VAPID_KEY && "serviceWorker" in navigator && "Notification" in window && "PushManager" in window;
+  async function enablePush(ask) {
+    if (!pushSupported() || store.mode !== "db" || !isPermanent() || !driver) { push.state = "unsupported"; showPushRow(); return push.state; }
+    if (push.busy) return push.state;
+    push.busy = true;
+    try {
+      let perm = Notification.permission;
+      if (perm === "default" && ask) perm = await Notification.requestPermission();
+      if (perm !== "granted") { push.state = perm === "denied" ? "denied" : "ask"; return push.state; }
+      if (!firebase.messaging) await loadScript(FB_BASE + "firebase-messaging-compat.js");
+      const reg = await navigator.serviceWorker.ready;
+      push.token = await firebase.messaging().getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+      push.state = push.token ? "on" : "error";
+      if (push.token) await savePushToken(true);
+    } catch (e) { console.warn("Trip alerts:", e); push.state = "error"; }
+    finally { push.busy = false; showPushRow(); }
+    return push.state;
+  }
+  // Keeps the server's copy of "where this driver is and whether they're online" fresh (rounded to about 100 m).
+  async function savePushToken(force) {
+    if (!push.token || store.mode !== "db" || !driver) return;
+    const pos = driverPos(), v = VEHICLES[driver.vehicle];
+    const moved = pos && push.savedLL ? kmBetween(pos, push.savedLL) : Infinity;
+    if (!force && moved < 1 && Date.now() - push.savedAt < 10 * 60e3) return;
+    const doc = { token: push.token, online: !!avail.online, seats: v ? v.seats : 14, pdp: !!driver.pdp, updatedAt: Date.now() };
+    if (pos) { doc.lat = Math.round(pos[0] * 1000) / 1000; doc.lng = Math.round(pos[1] * 1000) / 1000; }
+    try { await store.db.doc("pushTokens/" + store.me).set(doc); push.savedAt = Date.now(); push.savedLL = pos; } catch (e) { console.warn("Saving trip alerts:", e); }
+  }
+  function showPushRow() {
+    const row = $("push-row"); if (!row) return;
+    const st = push.state, approved = vettingOf() === "approved";
+    row.hidden = !VAPID_KEY || !approved || st === "unsupported" && !("Notification" in window);
+    $("push-btn").hidden = !(st === "ask" || st === "error" || st === "");
+    $("push-note").textContent = st === "on" ? (avail.online ? "Your phone rings for new trips near you, even when Siyahamba is closed." : "Go online to get trip alerts, even when Siyahamba is closed.")
+      : st === "denied" ? "Trip alerts are blocked. Allow notifications for Siyahamba in your phone's settings, then come back."
+      : st === "unsupported" ? "Sign in to get trip alerts when Siyahamba is closed."
+      : st === "error" ? "Trip alerts couldn't be turned on. Check your connection and try again."
+      : "Turn on trip alerts so your phone rings for new trips even when Siyahamba is closed.";
+  }
+  $("push-btn").addEventListener("click", () => enablePush(true));
+  function tellDrivers(tripId) {
+    if (!fns || !tripId) return;
+    fns.httpsCallable("tripNotify")({ tripId }).catch((e) => console.warn("Ringing drivers:", e));
   }
 
   /* ---------- Bar chart (one series, one colour, hover for values) ---------- */
@@ -4594,10 +4849,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
     btn.addEventListener("click", async () => {
       btn.disabled = true; btn.textContent = "Accepting…";
       try {
-        const res = await store.claim(r.id, {
-          status: "accepted", driverId: store.me, driverName: driver.name, driverPhone: driver.phone,
-          driverVehicle: driver.vehicle, driverReg: driver.reg, acceptedAt: Date.now()
-        });
+        const res = await acceptJob(r);
         if (res === "ok") goTab("jobs");
             if (res === "taken") { msg.textContent = "Another driver took this job."; btn.textContent = "Taken"; }
         else if (res === "not_approved") { msg.textContent = "Your profile isn't approved yet."; btn.textContent = "Accept job"; }
@@ -4955,6 +5207,7 @@ dialog.auth#auth-dialog input:focus { border-color: var(--ink); }
           h("button", { type: "button", class: "btn btn-ghost btn-sm", onclick: (e) => confirmInline(e.currentTarget, "Only if PayFast shows " + money(r.fare) + " received for " + tripRef(r.id) + ". Send it to drivers?", async () => {
             const now = Date.now();
             await store.update(r.id, { status: "open", payStatus: "held", amountPaid: r.fare, paidAt: now, heldAt: now, pfPaymentId: refIn.value.trim() || "checked by owner", paidBy: "owner" });
+            tellDrivers(r.id);
             clearDraft("pfref-" + r.id);
           }) }, "PayFast shows it paid: send to drivers"))]);
     };

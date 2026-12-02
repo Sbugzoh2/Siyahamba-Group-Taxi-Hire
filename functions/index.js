@@ -10,6 +10,8 @@
 //                   over the new price is refunded automatically.
 // tripRefundBank:   for instant-EFT payments PayFast refunds to a bank account: the passenger gives it.
 // ownerRefund:      an owner refunds part or all of a trip (for example after a problem).
+// tripNotify:       rings nearby online drivers' phones about a new paid trip (push notification).
+//                   Card trips ring automatically when PayFast confirms the payment.
 //
 // Settings (see PAYMENTS.md): PAYFAST_MERCHANT_ID, PAYFAST_MERCHANT_KEY, PAYFAST_SANDBOX, APP_URL,
 // and the secret PAYFAST_PASSPHRASE.
@@ -173,6 +175,10 @@ exports.payfastNotify = onRequest({ region: REGION, secrets: [PASSPHRASE] }, asy
       tx.set(payRef, { ...record, status: "complete" }, { merge: true });
     });
     logger.info("ITN processed", data.m_payment_id, data.payment_status);
+    if (data.payment_status === "COMPLETE") {
+      const tid = String(data.m_payment_id || "").split("__")[0];
+      if (tid) await Promise.race([notifyDrivers(tid), new Promise((r) => setTimeout(r, 8000))]).catch((e) => logger.error("Ring after payment", e));
+    }
     reply(200, "OK");
     // A payment that arrived after the trip was cancelled (or for an offer that's gone) is refunded straight away.
     const tripId = String(data.m_payment_id || "").split("__")[0];
@@ -289,6 +295,73 @@ function tripIdOf(req) {
 }
 const heldOf = (t) => round2((Number(t.amountPaid) || 0) - (Number(t.refunded) || 0));
 
+// ---------- Ring nearby drivers' phones about a new trip ----------
+// Each online driver's phone keeps pushTokens/{driverId} up to date: its push token, rough position,
+// seats in their vehicle and whether they have a PrDP. Only drivers within 30 km of the pick-up
+// (by road, roughly), with a big enough vehicle, are rung. A trip offered to one driver rings only them.
+const RING_KM = 30, SEATS = { seven: 6, quantum: 14, sprinter: 22, midibus: 35, coach: 60 };
+function kmBetween(a, b) {
+  const R = 6371, toR = Math.PI / 180, dLat = (b[0] - a[0]) * toR, dLon = (b[1] - a[1]) * toR;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * toR) * Math.cos(b[0] * toR) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+const pickupOf = (t) => [t.routeFrom, t.addressLL, t.pickupLL].find((x) => Array.isArray(x) && x.length === 2) || null;
+function whenLabel(t) {
+  if (!t.when || t.when === "now") return "Now";
+  const d = new Date(t.when + (/[zZ]|[+-]\d\d:?\d\d$/.test(t.when) ? "" : "+02:00"));
+  return isNaN(d) ? "Scheduled" : "Scheduled " + d.toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg", weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+// Who should be rung, and how far each is from the pick-up. Kept separate so it can be tested.
+function driversToRing(t, tokens, now) {
+  const from = pickupOf(t), need = t.vehicles > 1 ? 0 : (SEATS[t.vehicle] || 14);
+  return tokens.filter((d) => d.token && d.online && now - (Number(d.updatedAt) || 0) < 12 * 3600e3 && d.id !== t.requesterId)
+    .filter((d) => (t.offerTo ? d.id === t.offerTo : true))
+    .filter((d) => !(t.type === "long" && !d.pdp) && (Number(d.seats) || 99) >= need)
+    .map((d) => ({ ...d, km: from && typeof d.lat === "number" ? Math.round(kmBetween([d.lat, d.lng], from) * 1.25) : null }))
+    .filter((d) => t.offerTo || (d.km != null && d.km <= RING_KM));
+}
+async function notifyDrivers(tripId) {
+  const tRef = db.doc("requests/" + tripId);
+  const t = await db.runTransaction(async (tx) => {
+    const s = await tx.get(tRef); if (!s.exists) return null;
+    const d = s.data();
+    if (d.status !== "open" || d.payStatus !== "held" || (d.ringAt && (!d.offerTo || d.ringOfferTo === d.offerTo))) return null;
+    tx.update(tRef, { ringAt: Date.now(), ringOfferTo: d.offerTo || FieldValue.delete() });
+    return d;
+  });
+  if (!t) return { rung: 0 };
+  const now = Date.now();
+  const tokens = (await db.collection("pushTokens").where("online", "==", true).get()).docs.map((d) => ({ id: d.id, ...d.data() }));
+  const ring = driversToRing(t, tokens, now);
+  if (!ring.length) return { rung: 0 };
+  const when = whenLabel(t), fare = "R " + Math.round(Number(t.fare) || 0).toLocaleString("en-ZA");
+  const messages = ring.map((d) => ({
+    token: d.token,
+    data: { kind: "trip", tripId, fare, when, km: d.km == null ? "" : String(d.km), pickup: String(t.pickup || ""), dropoff: String(t.dropoff || ""),
+      pax: String(t.pax || ""), tripKm: String(t.km || ""), long: t.type === "long" ? "1" : "", sentAt: String(now) },
+    webpush: { headers: { Urgency: "high", TTL: "120" } },
+    android: { priority: "high", ttl: 120000 }
+  }));
+  let sent = 0;
+  try {
+    const res = await admin.messaging().sendEach(messages);
+    sent = res.successCount;
+    await Promise.all(res.responses.map((r, i) => {
+      const code = r.error && r.error.code;
+      return code === "messaging/registration-token-not-registered" || code === "messaging/invalid-registration-token"
+        ? db.doc("pushTokens/" + ring[i].id).delete().catch(() => {}) : null;
+    }));
+  } catch (e) { logger.error("Ringing drivers failed", tripId, e); }
+  logger.info("Rang drivers", tripId, sent, "of", ring.length);
+  return { rung: sent };
+}
+// Wallet trips (and trips the owner sends to drivers by hand) become open in the app; the app then asks us to ring.
+exports.tripNotify = onCall({ region: REGION }, async (req) => {
+  signedIn(req);
+  const tripId = tripIdOf(req);
+  return notifyDrivers(tripId);
+});
+
 // ---------- A passenger cancels a card trip ----------
 // Free until the driver says they're on their way: the full amount goes back automatically.
 exports.tripCancel = onCall({ region: REGION, secrets: [PASSPHRASE] }, async (req) => {
@@ -374,4 +447,4 @@ exports.ownerRefund = onCall({ region: REGION, secrets: [PASSPHRASE] }, async (r
 });
 
 // For tests.
-exports._test = { pfEncode, paramString, signature, itnParamString, itnSignatureOk, apiSignature, sastTimestamp };
+exports._test = { pfEncode, paramString, signature, itnParamString, itnSignatureOk, apiSignature, sastTimestamp, driversToRing, whenLabel };

@@ -237,6 +237,17 @@ service cloud.firestore {
         && notApprovedAfter(id));
     }
 
+    // An online driver's phone: where to send new-trip alerts, and roughly where the driver is.
+    // Only the driver writes it; the server reads it to ring drivers near a new trip.
+    match /pushTokens/{id} {
+      allow read: if signedIn() && (uid() == id || isAdmin());
+      allow delete: if signedIn() && (uid() == id || isAdmin());
+      allow create, update: if permanent() && uid() == id
+        && request.resource.data.keys().hasOnly(['token', 'online', 'lat', 'lng', 'seats', 'pdp', 'updatedAt'])
+        && request.resource.data.get('token', '') is string && request.resource.data.get('token', '').size() < 4096
+        && request.resource.data.get('online', false) is bool;
+    }
+
     // A person's saved name and cellphone, so the booking form is filled in on any phone.
     match /profiles/{id} {
       allow read: if signedIn() && (uid() == id || isAdmin());
